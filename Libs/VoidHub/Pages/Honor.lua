@@ -418,6 +418,13 @@ local function ShopBuild(host)
                     tip = table.concat(e.req or {}, "\n") }
             end
         end
+        if s.owned and #s.owned > 0 then
+            head(("Already yours (%d)"):format(#s.owned))
+            for _, e in ipairs(s.owned) do
+                out[#out + 1] = { t = e.slot, a = ItemName(e), b = Cost(H, e) .. K.GREY .. "  \194\183 " .. e.vendor .. "|r", itemID = e.id,
+                    tip = e.vendor .. (e.where and e.where ~= "" and (", " .. e.where) or "") }
+            end
+        end
         if #s.unseen > 0 then
             head(("Vendors to open once (%d)"):format(#s.unseen))
             for _, u in ipairs(s.unseen) do
@@ -436,7 +443,7 @@ end
 -- means for you now. Click one: the way to its giver (or, in your log, to where it's handed in).
 ----------------------------------------------------------------------
 local QSTATE = { log = { "in log", "|cffffd27a" }, open = { "open", "|cff55ff55" }, ["repeat"] = { "repeat", "|cff00c7ff" },
-    locked = { "locked", "|cffff9944" }, done = { "done", "|cff8c8c9e" } }
+    locked = { "locked", "|cffff9944" }, done = { "done", "|cff8c8c9e" }, gone = { "maybe gone", "|cff8c8c9e" } }
 
 local function QuestsBuild(host)
     return ListPanel(host, function(H)
@@ -455,11 +462,14 @@ local function QuestsBuild(host)
         local out = {}
         for _, g in ipairs(s.groups) do
             local open = 0
-            for _, r in ipairs(g.rows) do if r.state ~= "done" then open = open + 1 end end
+            for _, r in ipairs(g.rows) do if r.state ~= "done" and r.state ~= "gone" then open = open + 1 end end
             out[#out + 1] = { a = CYAN .. g.name .. "|r" .. K.GREY .. ("  (%d of %d to do)"):format(open, #g.rows) .. "|r" }
             for _, r in ipairs(g.rows) do
                 local q, st = r.q, QSTATE[r.state] or QSTATE.open
                 local who = (r.state == "log" and q.turnin ~= "" and ("hand in: " .. q.turnin)) or (q.giver ~= "" and q.giver) or ""
+                -- no giver anywhere: say so, instead of a row that looks clickable and goes nowhere (in game 2026-11-28)
+                if who == "" and r.state == "gone" then who = "may not be in WoW Forever"
+                elseif who == "" and (r.state == "open" or r.state == "repeat") then who = "giver not known yet" end
                 local b = H.QuestReward(q)
                 if r.state == "locked" then b = "|cffff9944needs " .. (r.lock or "?") .. "|r" .. (b ~= "" and ("  " .. K.GREY .. b .. "|r") or "") end
                 if who ~= "" then b = b .. K.GREY .. "  \194\183 " .. who .. "|r" end

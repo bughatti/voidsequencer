@@ -1,5 +1,10 @@
 # VoidSequencer Changelog
 
+## 1.4.1 — 2026-11-29
+
+- **VoidHub window, Start page:** the weather where you are, next to your zone, with an animated sky behind your name: rain, snow, a sandstorm, the sun by day, or the moon and stars on a clear night.
+- **VoidHub window:** new pictures for VoidHonor (the battleground box with its capture timers) and VoidChat (the Trade board) on the pages of Void addons you don't have yet.
+
 ## 1.4.0 — 2026-11-28
 
 - **Mode switch key.** Pick a key in `/vseq` (Mode switch key → Set Key) and each press flips the mode like clicking the ST / AoE switch: Single Target, AoE (and PvP when your build has one), then back. It works in combat and with the on-screen switch hidden. Any key or mouse button, alone or with Alt / Ctrl / Shift (the game can't bind Shift on its own). Clear gives the key back what it did before.
