@@ -1,5 +1,10 @@
 # VoidSequencer Changelog
 
+## 1.4.3 — 2026-12-01
+
+- **WoW Forever rogue, Subtlety battleground rotation: Eviscerate comes much sooner.** Key 1 waited for three Hemorrhages in a row on the same target, and every target switch started the count over, so in battlegrounds it almost never finished: 182 Hemorrhages to 11 Eviscerates in 93 minutes. It now finishes after two, with the plain Hemorrhage, Ghostly Strike and Shank presses in between, so Eviscerate lands at about 3–5 combo points every 5–6 presses.
+- **WoW Forever rogue: new talent build "Subtlety daggers (battlegrounds, survival)", 16/12/23.** The same battleground set plus Endurance (Sprint and Evasion cooldowns 60% shorter: 2 minutes instead of 5) and Deflection (+6% parry). It replaces Ruthlessness for Improved Expose Armor and Blood Splatter, and drops Improved Ambush, Quick Getaway and one point of Heightened Senses. Real rogues who win most of their battlegrounds run this split.
+
 ## 1.4.2 — 2026-11-30
 
 - **VoidHub window (WoW Forever): no more redrawing over and over.** Its pages redraw only when something they're waiting for arrives. The Quest Book page used to redraw whenever any item loaded anywhere in the game (tooltips, the Auction House), and the gear upgrade pages could redraw every second with a short pause.

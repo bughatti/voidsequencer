@@ -169,7 +169,12 @@ local FOREVER_ROGUE_PVP = "/castsequence reset=target/combat Sinister Strike, Si
 -- hand, Rupture / Slice and Dice rare) after 3-6 builders; openers from Stealth: Cheap Shot (Premeditation first),
 -- Ambush rare; Cold Blood always straight into Eviscerate, Preparation into Vanish (both kept on the player's keys).
 -- The same order text on every step: identical /castsequence lines share their place, so it advances on most presses.
-local FOREVER_ROGUE_HEMO = "/castsequence [nostealth] reset=target/combat Hemorrhage, Hemorrhage, Hemorrhage, Eviscerate"
+-- rev 5 (the user's BG logs 11-28 + 12-01, 93 min: "i am not surviving anything"): 182 Hemorrhages, only 11 Eviscerates
+-- (the other Sub rogues in the same BGs: one finisher per 3-5 Hemorrhages). The order sits on 2 of the 5 presses and
+-- reset=target restarts it on every target switch, so three order Hemorrhages almost never happened before the
+-- target died, ran or killed him (median 7.6 s from first hit to his death). Two order Hemorrhages plus the plain
+-- Hemorrhage / Ghostly Strike / Shank presses in between still put Eviscerate at ~3-5 points, every 5-6 presses.
+local FOREVER_ROGUE_HEMO = "/castsequence [nostealth] reset=target/combat Hemorrhage, Hemorrhage, Eviscerate"
 -- Two forms of each core. The guarded one ([nostealth]: never breaks Stealth) is for steps
 -- with no opener. The plain one follows the [stealth] Cheap Shot line, which already takes
 -- the press in Stealth; leaving its guard off keeps that step + the /stopattack tail
@@ -556,6 +561,39 @@ local DEFAULTS = {
 				{ 105708, 3 },   -- Coup de Grace (Combat row 1)
 				{ 105741, 2 },   -- Efficient Strikes
 				{ 105732, 2 },   -- Improved Sprint (row 2)
+			} },
+			-- The user, 2026-12-01 ("in a 15 min bg having to wait 5 min in between all of them, i have 0
+			-- survivability"): the same set with Endurance 2 (Forever: Sprint + Evasion cooldown -60%, so 5 min -> 2 min).
+			-- Real Sub rogues who win run it: 16/12/23 (89 of 134 won, Ruthlessness 3 + Endurance 2), 15/12/24 (71 of 117).
+			-- Paid for by talents his play never uses: Improved Ambush 3 (key 1 has no Ambush; 0 casts in 93 min of BGs),
+			-- Improved Expose Armor 2 + Blood Splatter 1 (0 Expose Armor / Rupture / Garrote) -> Ruthlessness 3 (finishers,
+			-- Kidney Shot too, 60% to give a point back), Quick Getaway 1 (Sap speed), Heightened Senses 2 -> 1.
+			-- Combat gets Deflection 3 (+6% parry) to open row 3. Row gates checked by tools/cmd/vseq-pvp-test.
+			{ name = "Subtlety daggers (battlegrounds, survival)", build = {
+				{ 105760, 3 },   -- Opportunity (row 1)
+				{ 105761, 2 },   -- Master of Deception
+				{ 105745, 2 },   -- Dirty Deeds (row 2)
+				{ 105757, 2 },   -- Dirty Tricks
+				{ 105756, 1 },   -- Camouflage
+				{ 105743, 1 },   -- Premeditation (row 3)
+				{ 105752, 3 },   -- Serrated Blades (opens Hemorrhage)
+				{ 105755, 3 },   -- Initiative
+				{ 105754, 1 },   -- Ghostly Strike (row 4)
+				{ 105753, 2 },   -- Elusiveness (Vanish + Blind -90 s)
+				{ 105748, 1 },   -- Hemorrhage (row 5)
+				{ 105746, 1 },   -- Preparation
+				{ 105747, 1 },   -- Heightened Senses
+				{ 105722, 5 },   -- Malice (Assassination row 1)
+				{ 105742, 3 },   -- Improved Gouge
+				{ 105721, 3 },   -- Ruthlessness (row 2)
+				{ 105716, 2 },   -- Lethality (row 3, needs Malice)
+				{ 105720, 2 },   -- Vigor
+				{ 105715, 1 },   -- Cold Blood (row 4)
+				{ 105708, 3 },   -- Coup de Grace (Combat row 1)
+				{ 105741, 2 },   -- Efficient Strikes
+				{ 105732, 2 },   -- Improved Sprint (row 2)
+				{ 105738, 3 },   -- Deflection
+				{ 105736, 2 },   -- Endurance (row 3: Sprint + Evasion cooldown -60%)
 			} },
 		},
 	},
