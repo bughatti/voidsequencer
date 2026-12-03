@@ -1,5 +1,10 @@
 # VoidSequencer Changelog
 
+## 1.4.4 — 2026-12-03
+
+- **VoidHub window:** VoidDungeon is listed as part of VoidMap now (it moved into VoidMap 0.4.0).
+- **VoidHub window:** the PvP rank page marks your next rank on its bar; with VoidHonor installed, its voidscout.io sharing switches show there too; a new VoidLayer picture.
+
 ## 1.4.3 — 2026-12-01
 
 - **WoW Forever rogue, Subtlety battleground rotation: Eviscerate comes much sooner.** Key 1 waited for three Hemorrhages in a row on the same target, and every target switch started the count over, so in battlegrounds it almost never finished: 182 Hemorrhages to 11 Eviscerates in 93 minutes. It now finishes after two, with the plain Hemorrhage, Ghostly Strike and Shank presses in between, so Eviscerate lands at about 3–5 combo points every 5–6 presses.
