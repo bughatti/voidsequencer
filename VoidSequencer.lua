@@ -414,7 +414,9 @@ local DEFAULTS = {
 		cond = { ["Cheap Shot"] = "[stealth]", ["Sinister Strike"] = "[nostealth]", ["Blade Flurry"] = "[nostealth]",
 			["Blood Fury"] = "[harm,nodead]", ["Shank"] = "[nostealth]", ["Ambush"] = "[stealth]",
 			["Backstab"] = "[nostealth]", ["Hemorrhage"] = "[nostealth]", ["Ghostly Strike"] = "[nostealth]",
-			["Premeditation"] = "[stealth,harm,nodead]", ["Cold Blood"] = "[harm,nodead]" },
+			["Premeditation"] = "[stealth,harm,nodead]", ["Cold Blood"] = "[harm,nodead]",
+			-- the Farming activity opens with Garrote from Stealth; the Mutilate dungeon rotation's plain Mutilate press
+			["Garrote"] = "[stealth]", ["Mutilate"] = "[nostealth]" },
 		-- Key 1 no longer enters Stealth (user, 2026-11-08: "take stealth off my rotation";
 		-- it had since 2026-11-01). Stealth is the player's own key now. /startattack only
 		-- when not stealthed: in Stealth the press still opens (Ambush / Cheap Shot) without
@@ -594,6 +596,70 @@ local DEFAULTS = {
 				{ 105732, 2 },   -- Improved Sprint (row 2)
 				{ 105738, 3 },   -- Deflection
 				{ 105736, 2 },   -- Endurance (row 3: Sprint + Evasion cooldown -60%)
+			} },
+			-- The user, 2026-12-03 ("lets add it to seq for me to select and name it farming"): one set for battlegrounds
+			-- AND the pickpocket gold farm (BRD), on the second talent set; the first stays Combat for dungeons. Planned
+			-- from the live tree (every rank's tooltip read in game, VoidPick's talent dump): two Saps (Quick Getaway 1:
+			-- rank 1 already gives the second Sap, rank 2 only more speed), stealth 15% less slow (Camouflage 3), seen as 3
+			-- levels higher (Master of Deception 3), Opportunity 5, Heightened Senses 2, and Death Mark (row 7, 30 points in
+			-- Subtlety; Coup de Grace adds 20% to it). Paid for by Cold Blood, Lethality, Vigor and Improved Gouge.
+			-- Escapes kept: Endurance, Improved Sprint, Elusiveness, Preparation. 8/12/31.
+			{ name = "Farming", build = {
+				{ 105760, 5 },   -- Opportunity (row 1)
+				{ 105761, 3 },   -- Master of Deception
+				{ 105745, 2 },   -- Dirty Deeds (row 2)
+				{ 105757, 2 },   -- Dirty Tricks (Sap / Blind half price)
+				{ 105756, 3 },   -- Camouflage (stealth speed, cooldown)
+				{ 105743, 1 },   -- Premeditation (row 3)
+				{ 105752, 3 },   -- Serrated Blades (opens Hemorrhage)
+				{ 105755, 3 },   -- Initiative
+				{ 105754, 1 },   -- Ghostly Strike (row 4)
+				{ 105753, 2 },   -- Elusiveness (Vanish + Blind -90 s)
+				{ 110867, 1 },   -- Quick Getaway (a second Sap; needs Dirty Tricks)
+				{ 105748, 1 },   -- Hemorrhage (row 5)
+				{ 105746, 1 },   -- Preparation
+				{ 105747, 2 },   -- Heightened Senses
+				{ 110866, 1 },   -- Death Mark (row 7, the 31st Subtlety point; needs Preparation)
+				{ 105722, 5 },   -- Malice (Assassination row 1)
+				{ 105721, 3 },   -- Ruthlessness (row 2)
+				{ 105708, 3 },   -- Coup de Grace (Combat row 1: Eviscerate and Death Mark +20%)
+				{ 105741, 2 },   -- Efficient Strikes
+				{ 105732, 2 },   -- Improved Sprint (row 2)
+				{ 105738, 3 },   -- Deflection
+				{ 105736, 2 },   -- Endurance (row 3)
+			} },
+			-- The user, 2026-12-05 ("build my seq and bars for this build, i will be doing dungeons today"): daggers for
+			-- dungeons and raids on the FIRST talent set (in place of Combat swords; the second stays Farming). 31/19/1
+			-- Mutilate, the research of 12-03: the most common dagger PvE set among real level-60 Forever rogues
+			-- (Blizzard's profile API: 18 of the 41 Mutilate rogues run 31/19/1, 5 of them talent for talent like this),
+			-- the live tooltips (Puncturing Wounds, Opportunity, Lethality, Cold Blood all name Mutilate) and the best
+			-- guide's raid set agree. One change from those 5: Efficient Strikes 2 (cheaper Sinister Strike / Hemorrhage,
+			-- nothing for Mutilate) -> Lightning Reflexes 2 (+2% dodge). Precision 3 is the measured one: 0 special-attack
+			-- misses in 7,406 tries with it, up to 4.7% without against level 61-62 bosses. Row by row (5 points a row).
+			-- Key 1 runs the Mutilate rotation by itself once Mutilate is learned (d.dungeonWhen).
+			{ name = "Mutilate daggers (dungeons + raids)", build = {
+				{ 105722, 5 },   -- Malice: +5% crit (Assassination row 1)
+				{ 105721, 3 },   -- Ruthlessness: finishers 60% to give a point back (row 2)
+				{ 105739, 3 },   -- Improved Slice and Dice: +45% duration
+				{ 105716, 2 },   -- Lethality: Mutilate / Eviscerate... crit damage +20% (row 3, needs Malice)
+				{ 105720, 1 },   -- Vigor: +5 Energy
+				{ 105718, 1 },   -- Blood Splatter: Garrote +9 s, Rupture +6 s
+				{ 105715, 1 },   -- Cold Blood: next Mutilate or Eviscerate crits (row 4; key 1, on cooldown)
+				{ 105714, 3 },   -- Vile Poisons: poisons +12%
+				{ 105713, 2 },   -- Improved Poisons: +4% to apply
+				{ 113633, 5 },   -- Relentless Strikes: 5-point finishers give 25 Energy back (row 5)
+				{ 105712, 1 },   -- Venom: Shank makes poisons +30% for 6 s (opens Mutilate)
+				{ 105710, 3 },   -- Seal Fate: a crit with Mutilate gives an extra point (row 6)
+				{ 105709, 1 },   -- Mutilate (row 7, the 31st Assassination point)
+				{ 105708, 3 },   -- Coup de Grace: Eviscerate +20% (Combat row 1)
+				{ 113398, 2 },   -- Lightning Reflexes: +2% dodge
+				{ 105719, 3 },   -- Puncturing Wounds: Mutilate crit +15% (row 2)
+				{ 105737, 3 },   -- Precision: +3% hit
+				{ 105736, 2 },   -- Endurance: Sprint / Evasion cooldown -60% (row 3)
+				{ 105759, 2 },   -- Composure
+				{ 108100, 1 },   -- Flawless Execution: Eviscerate -15 Energy (row 4)
+				{ 105730, 3 },   -- Aggression: Eviscerate +15%
+				{ 105760, 1 },   -- Opportunity: Mutilate / Garrote +4% (Subtlety row 1)
 			} },
 		},
 	},
@@ -1388,6 +1454,77 @@ local DEFAULTS = {
 	},
 }
 
+-- WoW Forever Rogue, gold farming (the user, 2026-12-03: "i need a suggested for gold farming, pick pocket and kill a
+-- couple bosses"; the "Farming" talent set, 8/12/31). The rogue's FARMING ACTIVITY (d.farm; picked on the switch, see
+-- ACTIVITIES below), offered once Hemorrhage is known (d.farmNeeds: the Farming talent set).
+-- Key 1 is the fight only: Pick Pocket and Sap stay on your stealth keys (a picked mob or a Sapped one must not start
+-- a fight). In Stealth every press opens with Premeditation + Garrote (Dirty Deeds: from the front, -20 Energy;
+-- Opportunity +20%; Initiative +1 point; Death Mark stores Garrote at twice the rate): 4 points before the first
+-- strike. Then the battleground rotation's shape (measured, see FOREVER_ROGUE_HEMO): a shared Hemorrhage order on
+-- steps 1 and 3, a plain Hemorrhage, Ghostly Strike and Shank each on their own press (an on-GCD cooldown-fail ends
+-- the press on Forever). A boss fight is long, so the order keeps Slice and Dice up: Hemorrhage first (a fight
+-- without an opener builds before it), Slice and Dice second (5 points after an opener: 21 s), then Eviscerate after
+-- every two Hemorrhages. (Blood Fury rode on the plain Hemorrhage press until rev 5.)
+-- rev 2 (Pyromancer log 12-03 18:25): reset=combat only. reset=target restarted the order when he hit a Scorching Totem
+-- and came back, so Slice and Dice went out again with ~10 s left on it; and one more Hemorrhage before the last
+-- Eviscerate (Slice and Dice once per 8 order casts, not 7).
+-- rev 3 (Pyromancer log 12-03 19:46, boss left at 17%): Death Mark pressed by hand took the points this order counts
+-- on (a macro can't see combo points): his Death Marks went out at 3 and 1 points (625, 176 of a 973 cap at 5) and
+-- the order's next Eviscerate at 1 point (265 vs 713 at 4). Death Mark is now the order's first finisher, in place
+-- of the first Eviscerate, so it always gets the points built for it, early in a fight (it stores 6 s of damage).
+-- Its 10 s cooldown is up again long before the order comes back to it (one round took 20+ s in that log); VoidBars
+-- no longer suggests it on a key of its own.
+-- rev 4 (the user, 12-03: "could [expose armor] be the first thing to use 5 points"; trained): the Pyromancer is a
+-- race against the Saps (45 s; ~375 damage a second needed, ~250 done) and ~80% of the damage is armor-bound (melee,
+-- Hemorrhage, finishers; Garrote and poisons aren't). Expose Armor takes the 5 points the opener leaves (Premeditation +
+-- Garrote + Initiative), Slice and Dice is second (attack speed for the rest of the fight), Death Mark third; Eviscerate
+-- is out (no room: the order presses are at the 255-character limit). A TEST: his armor isn't measured yet; his melee
+-- hits before / after Expose Armor in the next log decide whether it stays (rev 3 order: Slice and Dice, Death Mark,
+-- Eviscerate).
+local FARM_ROGUE_ORDER = "/castsequence [nostealth] reset=combat Hemorrhage, Expose Armor, Hemorrhage, "
+	.. "Hemorrhage, Slice and Dice, Hemorrhage, Hemorrhage, Death Mark"
+-- rev 5 (the user, 2026-12-04 Plugger log: Blood Fury went out on the Guzzling Patrons at 20:07:10, wasn't back until
+-- 10 s after his Vanish from Plugger at 39%; "take blade fury out and lets add it back to evasion, thats when it always
+-- worked the best"): Blood Fury is off key 1, it goes out with Evasion (his own Evasion macro, VoidBars puts it on the
+-- Evasion key), so it's saved for the fight he chooses.
+DEFAULTS["FOREVER_ROGUE"].farm = {
+	{ "Premeditation", "Garrote", FARM_ROGUE_ORDER },
+	{ "Premeditation", "Garrote", "Hemorrhage" },
+	{ "Premeditation", "Garrote", FARM_ROGUE_ORDER },
+	{ "Premeditation", "Garrote", "Ghostly Strike" },
+	{ "Premeditation", "Garrote", "Shank" },
+}
+DEFAULTS["FOREVER_ROGUE"].farmNeeds = "Hemorrhage"
+
+-- WoW Forever Rogue, Mutilate daggers for dungeons and raids (the user, 2026-12-05: "build my seq and bars for this
+-- build, i will be doing dungeons today"; the "Mutilate daggers (dungeons + raids)" talent set, 31/19/1, from the
+-- 12-03 research: the most common dagger PvE set among real level-60 Forever rogues, Blizzard's profile API). The
+-- rogue's DUNGEON rotation whenever Mutilate is known (d.dungeonWhen, like d.pvpWhen): nothing to pick, the talent set
+-- decides; without Mutilate the Sinister Strike / Backstab rotation above runs.
+-- Mutilate (live tooltip): both weapons, 2 combo points, +20% on a poisoned target; Seal Fate 3 adds a point on every
+-- crit. So two Mutilates make 4-6 points: the order is Mutilate x2 -> a finisher. Eviscerate first, Slice and Dice
+-- second (the sword order's rev 10 lesson: the order restarts on every new target, so short trash fights get the
+-- damage and a boss still gets Slice and Dice up, +45% duration from Improved Slice and Dice). Rules measured on this
+-- rogue before (see FOREVER_ROGUE_HEMO): an on-GCD spell that fails (Shank on its cooldown) ENDS the press, so Shank
+-- has its own press; a plain Mutilate press always builds, so an order waiting on a finisher at 0 points (two dodged
+-- Mutilates) gets its points back. Cold Blood (off the GCD: its cooldown-fail doesn't end the press) leads the order
+-- presses, on cooldown; it goes onto the next Mutilate or Eviscerate. In Stealth every press opens: Cheap Shot alone
+-- (as before), Mutilate in a group (the tank holds the pull).
+-- MEASURED (Scholomance trash, 2026-12-05 10:43-10:54): Mutilate needs no facing (24 of 42 hits landed from in front
+-- of the mob, no "must be behind"); crit 47.6% per hand; Seal Fate 11 extra points in 24 casts; 0 "requires combo
+-- points" fails; Relentless Strikes refunded on 7 of 9 finishers.
+local MUT_ORDER = "/castsequence [nostealth] reset=target/combat Mutilate, Mutilate, Eviscerate, Mutilate, Mutilate, Slice and Dice"
+local MUT_STEALTH = "/cast [stealth,nogroup]Cheap Shot;[stealth]Mutilate"
+do
+	local loop = {
+		{ "Cold Blood", MUT_STEALTH, MUT_ORDER },
+		{ MUT_STEALTH, "Mutilate" },
+		{ "Cold Blood", MUT_STEALTH, MUT_ORDER },
+		{ MUT_STEALTH, "Shank" },
+	}
+	DEFAULTS["FOREVER_ROGUE"].dungeonWhen = { { spell = "Mutilate", st = loop, aoe = loop } }
+end
+
 -- Spec used when the character's current spec has no defaults defined yet.
 local DEFAULT_SPEC = "Unholy"
 -- Spec API: C_SpecializationInfo, the plain globals only as a fallback (they live in
@@ -1744,6 +1881,21 @@ function VS.PvpRotation(d)
 	end
 	return d.pvp
 end
+-- The dungeon (ST / AoE) rotation a talent set brings with it: the first d.dungeonWhen entry whose spell you know (the
+-- rogue's Mutilate set), else nil = the saved ST / AoE lists. Like d.pvpWhen; checked on every rebuild.
+function VS.DungeonRotation(d)
+	if not (d and d.dungeonWhen and spellbookReady()) then return nil end
+	for _, alt in ipairs(d.dungeonWhen) do
+		if alt.spell and knownForMacro(alt.spell) then return alt end
+	end
+	return nil
+end
+-- The Farming activity's rotation (d.farm), once its talent set is in (d.farmNeeds known), else nil.
+function VS.FarmRotation(d)
+	if not (d and d.farm) then return nil end
+	if d.farmNeeds and not (spellbookReady() and knownForMacro(d.farmNeeds)) then return nil end
+	return d.farm
+end
 local function trimSequence(line)
 	local body = line:match("^/castsequence%s+(.*)$")
 	if not body or not spellbookReady() then return line end
@@ -1830,6 +1982,9 @@ end
 local function seqFor(mode) -- mode == "AOE" or "ST"
 	local my = mine()
 	if my then return mode == "AOE" and my.aoe or my.st end
+	-- a talent set that brings its own dungeon rotation (the rogue's Mutilate set)
+	local alt = VS.DungeonRotation(DEFAULTS[currentSpec])
+	if alt then return mode == "AOE" and alt.aoe or alt.st end
 	if mode == "AOE" then return VoidSequencerDB.seqAOE else return VoidSequencerDB.seqST end
 end
 
@@ -2011,6 +2166,9 @@ local function LoadSequences(onlyIfChanged)
 	-- for when a spell is known (the rogue's Hemorrhage set), checked each rebuild (SPELLS_CHANGED after a respec).
 	local pvpSeq = not my and d and VS.PvpRotation(d)
 	loadTable("macrosPVP", pvpSeq or {}, "numPVP", lines, noAttack)
+	-- Farming: the rogue's farming activity (d.farm), once its talent set is in (see VS.FarmRotation)
+	local farmSeq = not my and d and VS.FarmRotation(d)
+	loadTable("macrosFARM", farmSeq or {}, "numFARM", lines, noAttack)
 	-- Optional form loop (d.formLoop = { rule = "<conditions> form; ...", seq = {...} }):
 	-- the click snippet runs it when the rule says "form" (Resto: Cat Form, no friendly hovered).
 	local fl = not my and d and d.formLoop
@@ -2021,10 +2179,28 @@ local function LoadSequences(onlyIfChanged)
 	if InCombatLockdown() then seqDirty = true; return end
 	loadedText = text
 	btn:Execute(text)
-	-- The switch offers PvP only when this spec has a PvP rotation.
-	local hasPvp = (pvpSeq and #pvpSeq > 0) and true or false
-	btn:SetAttribute("haspvp", hasPvp)
-	if not hasPvp then btn:SetAttribute("pvp", false) end
+	-- The activities this rotation offers right now (PvP; Farming once its talent set is in). The saved pick is kept
+	-- when one goes away (a respec): key 1 runs Dungeon meanwhile, and the pick comes back with the talent set.
+	-- ready: whether the spellbook could be checked (before it loads, the saved activity stands as it is; once it
+	-- loads, an activity the talent set doesn't offer drops to Dungeon), so that change refreshes too (Codex 12-05)
+	-- oneDungeon: the Dungeon rotation the talent set brings has no AoE version (the rogue's Mutilate set: no Blade
+	-- Flurry, the same loop on packs; the user, 12-05: "i dont think im aoe with daggers am i"). The switch then says
+	-- just "Dungeon" and left-click doesn't flip a mode that changes nothing ("noaoe" on the key, read by the switch).
+	local dalt = not my and d and VS.DungeonRotation(d)
+	local old = VS.acts
+	VS.acts = {
+		pvp = (pvpSeq and #pvpSeq > 0) and true or false,
+		farm = (farmSeq and #farmSeq > 0) and true or false,
+		farmDefined = (not my and d and d.farm) and true or false,
+		ready = spellbookReady(),
+		oneDungeon = (dalt and dalt.st == dalt.aoe) and true or false,
+	}
+	btn:SetAttribute("noaoe", VS.acts.oneDungeon)
+	if VS.RefreshSwitch and not (old and old.pvp == VS.acts.pvp and old.farm == VS.acts.farm
+		and old.farmDefined == VS.acts.farmDefined and old.ready == VS.acts.ready
+		and old.oneDungeon == VS.acts.oneDungeon) then
+		VS.RefreshSwitch()
+	end
 	btn:SetAttribute("step", 1)
 	btn:SetAttribute("fstep", 1)
 	btn:SetAttribute("stepped", false)
@@ -2064,12 +2240,15 @@ whenSecure(function() btn:WrapScript(btn, "OnClick", [[
 		self:SetAttribute("fstep", fs)
 		return
 	end
-	-- pick the rotation for the current mode (toggled in/out of combat)
+	-- pick the rotation: the activity (PvP / Farming), else Dungeon's Single Target or AoE
 	local aoe = self:GetAttribute("aoe")
 	local macros = aoe and macrosAOE or macrosST
 	local n = aoe and numAOE or numST
-	if self:GetAttribute("pvp") and numPVP and numPVP > 0 then
+	local act = self:GetAttribute("act")
+	if act == "pvp" and numPVP and numPVP > 0 then
 		macros, n = macrosPVP, numPVP
+	elseif act == "farm" and numFARM and numFARM > 0 then
+		macros, n = macrosFARM, numFARM
 	end
 	if not macros or not n or n < 1 then return end
 	local step = self:GetAttribute("step") or 1
@@ -2099,23 +2278,28 @@ whenSecure(function()
 toggle:RegisterForClicks("AnyUp")
 SecureHandlerSetFrameRef(toggle, "seq", btn)
 SecureHandlerWrapScript(toggle, "OnClick", toggle, [[
-	-- Single Target -> AoE -> PvP (only if the spec has one) -> Single Target.
+	-- Left-click (and the mode switch key): Single Target <-> AoE, in Dungeon only. PvP and Farming have one rotation
+	-- each; there, and on a right-click, the click opens the activity menu instead (PostClick, out of combat).
+	if button ~= "LeftButton" then return end
 	local seq = self:GetFrameRef("seq")
-	if seq:GetAttribute("pvp") then
-		seq:SetAttribute("pvp", false)
-		seq:SetAttribute("aoe", false)
-	elseif seq:GetAttribute("aoe") then
-		seq:SetAttribute("aoe", false)
-		if seq:GetAttribute("haspvp") then seq:SetAttribute("pvp", true) end
-	else
-		seq:SetAttribute("aoe", true)
-	end
+	local act = seq:GetAttribute("act")
+	if act and act ~= "" then return end
+	if seq:GetAttribute("noaoe") then return end   -- a Dungeon rotation with no AoE version (Mutilate)
+	seq:SetAttribute("aoe", not seq:GetAttribute("aoe"))
 ]])
 end)
 
--- The button shows the mode you are CURRENTLY in (not the one it switches to).
-local function modeLabel(aoe, pvp)
-	if pvp then return "|cffff4040PvP mode|r" end
+-- The button shows what you are CURRENTLY in (not what it switches to). A rotation with activities (PvP, Farming)
+-- names the activity: "Dungeon: AoE", "PvP", "Farming"; any other keeps the plain "Single Target" / "AoE mode".
+local function hasActivities()
+	local a = VS.acts
+	return a and (a.pvp or a.farmDefined) and true or false
+end
+local function modeLabel(aoe, act)
+	if act == "pvp" then return "|cffff4040PvP|r" end
+	if act == "farm" then return "|cffffd700Farming|r" end
+	if hasActivities() and VS.acts.oneDungeon then return "|cff55ff55Dungeon|r" end
+	if hasActivities() then return aoe and "Dungeon: |cffffaa00AoE|r" or "Dungeon: |cff55ff55ST|r" end
 	return aoe and "|cffffaa00AoE mode|r" or "|cff55ff55Single Target|r"
 end
 
@@ -2383,24 +2567,70 @@ local pendingEnable
 -- is protected in combat: deferred to PLAYER_REGEN_ENABLED then. Returns the mode.
 local pendingMode
 local pendingPlace   -- the switch's position, waiting for combat to end
--- PvP mode as the switch has it (saved mode, and only when this spec has a PvP rotation)
-function VS.PvpModeOn()
-	return (VoidSequencerDB and VoidSequencerDB.pvp and btn:GetAttribute("haspvp")) and true or false
+-- ---------------------------------------------------------------------------
+-- ACTIVITIES (the user, 2026-12-05: "dungeon, pvp and farming with the ability in dungeon to switch between st and
+-- aoe ... clean, not confusing"). A rotation can offer more than one activity: Dungeon (always: its ST / AoE lists),
+-- PvP (d.pvp / d.pvpWhen) and Farming (d.farm, once d.farmNeeds is known). The switch shows the one you're in;
+-- left-click flips ST / AoE in Dungeon; right-click (or a click in PvP / Farming) picks the activity. Saved per
+-- character as VoidSequencerDB.act ("pvp" | "farm" | nil = Dungeon); the secure button reads its "act" attribute.
+-- VoidBars follows the activity: its Dungeon, PvP and Farming setups (keys 2-7, Shift 1-7, gear).
+-- Replaces 1.4.x's third switch position (ST -> AoE -> PvP); a saved PvP mode carries over (VoidSequencerDB.pvp).
+-- ---------------------------------------------------------------------------
+local ACT_LABEL = { [""] = "Dungeon", pvp = "PvP", farm = "Farming" }
+-- the activity in effect: the saved one while this rotation offers it. Before the spellbook has loaded (the first
+-- seconds after login) the saved one stands: it can't be checked yet, and dropping to Dungeon for a moment would make
+-- VoidBars swap your keys and gear away and back.
+local function curAct()
+	local a = VoidSequencerDB and VoidSequencerDB.act
+	if a ~= "pvp" and a ~= "farm" then return "" end
+	if not spellbookReady() then return a end
+	if VS.acts and VS.acts[a] then return a end
+	return ""
 end
--- tell the watchers (VoidBars' PvP setup swap); each in its own pcall so one can't break the switch
+-- PvP as the switch has it (kept for VoidBars 1.4.x, which asks this)
+function VS.PvpModeOn() return curAct() == "pvp" end
+-- "dungeon" | "pvp" | "farm"
+function VS.Activity() local a = curAct(); return a == "" and "dungeon" or a end
+-- tell the watchers (VoidBars' setup swap): fn(pvp, activity); each in its own pcall so one can't break the switch
 function VS.FireModeChange()
-	local pvp = VS.PvpModeOn()
-	for _, fn in ipairs(VS.modeWatchers or {}) do pcall(fn, pvp) end
+	local pvp, act = VS.PvpModeOn(), VS.Activity()
+	for _, fn in ipairs(VS.modeWatchers or {}) do pcall(fn, pvp, act) end
 end
 local function PushMode()
 	local aoe = VoidSequencerDB and VoidSequencerDB.aoe and true or false
-	local pvp = VoidSequencerDB and VoidSequencerDB.pvp and btn:GetAttribute("haspvp") and true or false
-	toggle:SetText(modeLabel(aoe, pvp))
+	local act = curAct()
+	toggle:SetText(modeLabel(aoe, act))
 	VS.FireModeChange()
 	if InCombatLockdown() then pendingMode = true return aoe end
 	btn:SetAttribute("aoe", aoe)
-	btn:SetAttribute("pvp", pvp)
+	btn:SetAttribute("act", act)
 	return aoe
+end
+VS.RefreshSwitch = function() PushMode() end
+-- pick an activity ("" / "dungeon" = Dungeon, "pvp", "farm"). The key 1 rotation can't change in a fight (the game's
+-- rule for the secure button): picked in combat, it's saved and goes on when the fight ends.
+function VS.SetActivity(a)
+	if a == "dungeon" then a = "" end
+	a = a or ""
+	if a ~= "" and not (VS.acts and VS.acts[a]) then return end
+	if not VoidSequencerDB then return end
+	VoidSequencerDB.act = (a ~= "") and a or nil
+	if InCombatLockdown() then
+		print("|cffcc66ffVoidSequencer|r: " .. ACT_LABEL[a] .. " goes on when the fight ends.")
+	end
+	PushMode()
+end
+-- Dungeon, PvP, Farming as the menu offers them: { key, label, ok, why }
+function VS.ActivityList()
+	local a = VS.acts or {}
+	local out = { { key = "dungeon", label = "Dungeon", ok = true } }
+	if a.pvp then out[#out + 1] = { key = "pvp", label = "PvP", ok = true } end
+	if a.farmDefined then
+		local d = DEFAULTS[currentSpec]
+		out[#out + 1] = { key = "farm", label = "Farming", ok = a.farm,
+			why = (not a.farm and d and d.farmNeeds) and ("needs " .. d.farmNeeds .. " (your farming talent set)") or nil }
+	end
+	return out
 end
 -- Restore the key to whatever was bound there BEFORE VoidSequencer grabbed it
 -- (e.g. ACTIONBUTTON1), so disabling frees the key for the user's own bar again --
@@ -2449,7 +2679,7 @@ end
 whenSecure(function()
 	toggle:ClearAllPoints()
 	toggle:SetSize(110, 22)
-	toggle:RegisterForClicks("LeftButtonUp")
+	toggle:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 	toggle:SetMovable(true)
 	toggle:SetClampedToScreen(true)
 	-- Above action bars: Blizzard's bottom bars re-laid out over it after a vehicle
@@ -2460,18 +2690,44 @@ whenSecure(function()
 	toggle:SetFrameLevel(60)
 	pacer:SetFrameLevel(toggle:GetFrameLevel() + 5)
 end)
-toggle:SetText(modeLabel(false))
-toggle:HookScript("PostClick", function(self)
+toggle:SetText(modeLabel(false, ""))
+-- the activity menu: Dungeon, PvP, Farming (a Farming whose talent set isn't in shows greyed, with the reason)
+local function OpenActivityMenu(owner)
+	if not (MenuUtil and MenuUtil.CreateContextMenu) then return end
+	GameTooltip:Hide()
+	MenuUtil.CreateContextMenu(owner, function(_, root)
+		root:CreateTitle("Key 1 for...")
+		local cur = VS.Activity()
+		for _, e in ipairs(VS.ActivityList()) do
+			local r = root:CreateRadio(e.label .. (e.why and (" |cff888888(" .. e.why .. ")|r") or ""),
+				function(k) return k == cur end, function(k) VS.SetActivity(k) end, e.key)
+			if not e.ok and r.SetEnabled then r:SetEnabled(false) end
+		end
+	end)
+end
+toggle:HookScript("PostClick", function(self, button)
 	local aoe = btn:GetAttribute("aoe") and true or false
-	local pvp = btn:GetAttribute("pvp") and true or false
-	self:SetText(modeLabel(aoe, pvp))
-	if VoidSequencerDB then VoidSequencerDB.aoe, VoidSequencerDB.pvp = aoe, pvp end
+	if VoidSequencerDB then VoidSequencerDB.aoe = aoe end
+	self:SetText(modeLabel(aoe, curAct()))
 	VS.FireModeChange()
+	-- a right-click that wasn't a drag, or a left-click in PvP / Farming (no ST / AoE there): the activity menu
+	if not hasActivities() or self.vsDragged then return end
+	-- (the mode switch key clicks it too, and a key press must never pop a menu up: only a real mouse press counts,
+	-- seen by OnMouseDown, which a key binding's click never fires; IsMouseOver alone opened it when the cursor
+	-- happened to rest on the switch, Sol 12-06)
+	local byMouse = self.vsMouse
+	self.vsMouse = nil
+	local noFlip = curAct() ~= "" or (VS.acts and VS.acts.oneDungeon)   -- nothing for a left-click to flip
+	if button == "RightButton" or (button == "LeftButton" and noFlip and byMouse and self:IsMouseOver()) then
+		OpenActivityMenu(self)
+	end
 end)
 toggle:RegisterForDrag("RightButton")
 toggle:SetScript("OnDragStart", function(self)
+	self.vsDragged = true   -- this right-button press moves the switch; its release isn't a menu click
 	if not InCombatLockdown() then self:StartMoving() end
 end)
+toggle:HookScript("OnMouseDown", function(self) self.vsDragged = nil; self.vsMouse = true end)
 local function FinishDrag(self)
 	self:StopMovingOrSizing()
 	local p, _, _, x, y = self:GetPoint()
@@ -2487,9 +2743,22 @@ VS.FinishToggleDrag = FinishDrag
 toggle:SetScript("OnEnter", function(self)
 	GameTooltip:SetOwner(self, "ANCHOR_TOP")
 	GameTooltip:SetText("|cffcc66ffVoidSequencer|r", 1, 1, 1)
-	GameTooltip:AddLine("Left-click: switch ST / AoE", 0.85, 0.85, 0.85)
-	local mk = VoidSequencerDB and VoidSequencerDB.modeKey
-	if mk then GameTooltip:AddLine("Or press " .. ((GetBindingText and GetBindingText(mk)) or mk), 0.85, 0.85, 0.85) end
+	local acts = hasActivities()
+	if acts and (curAct() ~= "" or VS.acts.oneDungeon) then
+		GameTooltip:AddLine("Key 1 runs your " .. ACT_LABEL[curAct()] .. " rotation.", 0.85, 0.85, 0.85, true)
+		if curAct() == "" then
+			GameTooltip:AddLine("Your talent set's dungeon rotation has no AoE version: key 1 is the same on packs.", 0.7, 0.7, 0.7, true)
+		end
+		GameTooltip:AddLine("Click: pick Dungeon, PvP or Farming", 0.85, 0.85, 0.85)
+	else
+		GameTooltip:AddLine("Left-click: switch Single Target / AoE", 0.85, 0.85, 0.85)
+		local mk = VoidSequencerDB and VoidSequencerDB.modeKey
+		if mk then GameTooltip:AddLine("Or press " .. ((GetBindingText and GetBindingText(mk)) or mk), 0.85, 0.85, 0.85) end
+		if acts then GameTooltip:AddLine("Right-click: pick Dungeon, PvP or Farming", 0.85, 0.85, 0.85) end
+	end
+	if acts and _G.VoidBars then
+		GameTooltip:AddLine("VoidBars puts that activity's keys 2-7, Shift 1-7 and gear on with it.", 0.7, 0.7, 0.7, true)
+	end
 	GameTooltip:AddLine("Right-click + drag: move it", 0.7, 0.7, 0.7)
 	GameTooltip:AddLine("Options: minimap icon or /vseq", 0.7, 0.7, 0.7)
 	GameTooltip:Show()
@@ -2574,7 +2843,7 @@ function VS.CaptureKey()
 	capture:Show()
 end
 -- Mode switch key (a CurseForge request, 2026-11-27): one key of your choice that clicks the
--- ST / AoE switch, so each press flips the mode (ST -> AoE -> PvP when the spec has one -> ST),
+-- ST / AoE switch, so each press flips Single Target / AoE (in Dungeon; PvP and Farming have one rotation each),
 -- in combat too: it is a real binding that clicks the secure switch (CLICK VoidSeqToggle), the
 -- same as clicking it with the mouse. Works with the on-screen switch hidden. Per character
 -- (VoidSequencerDB.modeKey); whatever was on the key before comes back when it's cleared.
@@ -3663,7 +3932,18 @@ local function rotationNames()
 	-- 1 cast them), else ST + AoE. Not both: the ST rotation's Ambush and Slice and Dice would then stay off a PvP
 	-- setup's keys although key 1 never casts them in PvP. VoidBars keeps a dungeon and a PvP setup apart (ModeSwap).
 	local pvpOn = VS.PvpModeOn and VS.PvpModeOn() and not mine()   -- your own rotation has no PvP mode (Codex 11-27)
-	for _, mode in ipairs(pvpOn and {} or { "ST", "AOE" }) do
+	-- the Farming activity: only its rotation (the same reasoning: what key 1 casts there, nothing else)
+	local farmOn = not pvpOn and VS.Activity and VS.Activity() == "farm" and not mine()
+	if farmOn then
+		for _, step in ipairs((d and VS.FarmRotation(d)) or {}) do
+			for _, sp in ipairs(step) do
+				if type(sp) == "string" and sp ~= "" then
+					if sp:sub(1, 1) == "/" then addRaw(sp) else add(sp) end
+				end
+			end
+		end
+	end
+	for _, mode in ipairs((pvpOn or farmOn) and {} or { "ST", "AOE" }) do
 		for _, step in ipairs(seqFor(mode) or {}) do
 			for _, sp in ipairs(step) do
 				if type(sp) == "string" and sp ~= "" then
@@ -3705,10 +3985,12 @@ VoidSequencerAPI = {
 	SyncVehicleKey = SyncVehicleKey,   -- VoidBars calls this when it parks / restores Blizzard's bars
 	-- { [spell] = macroName } for this spec's healer key macros (made / updated now; out of combat)
 	HealMacros = function() return UpdateHealMacros(true) end,
-	-- PvP mode on the ST / AoE / PvP switch (only when this spec has a PvP rotation). VoidBars swaps your keys and
-	-- gear with it (the user, 2026-11-27: "when i select pvp it swaps gear and my naga buttons").
+	-- The activity key 1 runs: "dungeon" (its Single Target / AoE), "pvp" or "farm" (see ACTIVITIES). VoidBars puts
+	-- that activity's keys 2-7, Shift 1-7 and gear on with it.
+	Activity = function() return VS.Activity() end,
+	-- true in the PvP activity (VoidBars 1.4.x asks this)
 	IsPvpMode = function() return VS.PvpModeOn() end,
-	-- fn(pvp) runs whenever the switch's mode is set (a click, the mode restored at login); can run in combat
+	-- fn(pvp, activity) runs whenever the activity or ST / AoE is set (a click, a pick, login); can run in combat
 	OnModeChange = function(fn) VS.modeWatchers = VS.modeWatchers or {}; table.insert(VS.modeWatchers, fn) end,
 }
 
@@ -3753,7 +4035,8 @@ end
 local function editable()
 	if mine() or not (VS.Mine and VS.mineSlot and VoidSequencerDB) then return end
 	local d = not VS.unsupportedSpec and DEFAULTS[currentSpec]
-	local r = VS.Mine.Create(VS.mineSlot, VS.MineDefaultName(), VoidSequencerDB.seqST, VoidSequencerDB.seqAOE,
+	-- what runs now (a talent set's own dungeon rotation included: the rogue's Mutilate one), copied
+	local r = VS.Mine.Create(VS.mineSlot, VS.MineDefaultName(), seqFor("ST"), seqFor("AOE"),
 		suggestedHead(), VoidSequencerDB.mods, { from = currentSpec, fromRev = d and ((d.rev or 0) .. ":" .. DEFAULTS_VER) or nil })
 	VS.Mine.SetActive(VS.mineSlot, r.name)
 	print("|cff9966ffVoidSequencer|r: your change started your own rotation, |cffffd700" .. r.name
@@ -4102,12 +4385,12 @@ local function ApplySpec()
 		db.specStash = db.specStash or {}
 		if db.seededSpec and db.seededSpec ~= currentSpec and db.seqST then
 			db.specStash[db.seededSpec] = { st = db.seqST, aoe = db.seqAOE, mods = db.mods,
-				aoeMode = db.aoe, pvpMode = db.pvp, ver = db.defaultsVer, rev = db.seededRev }
+				aoeMode = db.aoe, actMode = db.act, ver = db.defaultsVer, rev = db.seededRev }
 		end
 		local saved = db.seededSpec ~= currentSpec and db.specStash[currentSpec]
 		if saved and saved.ver == DEFAULTS_VER and (saved.rev or 0) == (specDef.rev or 0) and saved.st then
 			db.seqST, db.seqAOE, db.mods, db.aoe = saved.st, saved.aoe, saved.mods, saved.aoeMode
-			db.pvp = saved.pvpMode
+			db.act = saved.actMode or (saved.pvpMode and "pvp") or nil
 			db.seededSpec, db.defaultsVer, db.seededRev = currentSpec, DEFAULTS_VER, specDef.rev or 0
 		end
 		db.specStash[currentSpec] = nil   -- it's live in seqST/seqAOE now
@@ -4127,7 +4410,7 @@ local function ApplySpec()
 			local role = si and GetSpecializationRole and GetSpecializationRole(si)
 			local TANKS = { Guardian = true, Blood = true, Protection = true, Brewmaster = true, Vengeance = true }
 			VoidSequencerDB.aoe = (role == "TANK") or (TANKS[currentSpec] == true)
-			VoidSequencerDB.pvp = nil   -- a freshly seeded spec starts out of PvP mode
+			VoidSequencerDB.act = nil   -- a freshly seeded spec starts in Dungeon (no PvP / Farming)
 			-- seed this spec's modifier assignments (ALT/CTRL/SHIFT -> ability); the
 			-- options-panel pickers edit these.
 			VoidSequencerDB.mods = {
@@ -4298,11 +4581,27 @@ ev:SetScript("OnEvent", function(_, event, unit)
 			if VoidSequencerDB[k] == nil then VoidSequencerDB[k] = v end
 		end
 		VoidSequencerDB.log, VoidSequencerDB.reloadTrace = nil, nil   -- leftovers of removed debug logs
+		-- 1.4.x saved PvP mode as its own switch position; it's the PvP activity now (Dungeon / PvP / Farming)
+		local carryAct = VoidSequencerDB.pvp and "pvp" or nil
+		VoidSequencerDB.pvp = nil
+		-- the unreleased "Rogue: farming" / "Rogue: Mutilate daggers" picks (12-03..05) are activities / follow the talent
+		-- set now: a pick of a rotation that no longer exists goes back to the class rotation, and Farming carries over
+		local rp = VoidSequencerCharDB and VoidSequencerCharDB.rotPick
+		if rp and type(rp.forever) == "string" and not DEFAULTS[rp.forever] then
+			if rp.forever:find(":Farming$") then carryAct = "farm" end
+			rp.forever = nil
+		end
 		if VoidSequencerCharDB then VoidSequencerCharDB.castlog, VoidSequencerCharDB.errlog = nil, nil end
 		-- Seed the sequences for the character's CURRENT spec (see ApplySpec). This
 		-- now also re-runs live on PLAYER_SPECIALIZATION_CHANGED, so swapping spec
 		-- no longer needs a /reload.
 		ApplySpec()
+		-- the carried-over activity goes on AFTER ApplySpec: moving off a rotation that no longer exists restores the
+		-- class rotation's stash or reseeds it, and either would overwrite it (Codex 12-05)
+		if carryAct then VoidSequencerDB.act = carryAct end
+		for k in pairs(VoidSequencerDB.specStash or {}) do
+			if type(k) == "string" and k:find("^FOREVER_") and not DEFAULTS[k] then VoidSequencerDB.specStash[k] = nil end
+		end
 		-- (after ApplySpec: a first login has no rotation seeded before it)
 		if newKey and VoidSequencerDB.enabled and VS.HasRotation() then
 			print("|cff00c7ffVoidSequencer|r is on key |cffffd7001|r. Change it in /vseq.")
@@ -4366,5 +4665,7 @@ VS._test = {
 	DEFAULTS = DEFAULTS,
 	setSpec = function(s) currentSpec = s end,
 	stepToMacro = function(step) return stepToMacro(step) end,
-	setHasPvp = function(v) btn:SetAttribute("haspvp", v) end,
+	-- what LoadSequences found the rotation offers (PvP, Farming): set by hand offline
+	setActs = function(t) VS.acts = t end,
+	loadSequences = function() LoadSequences() end,
 }

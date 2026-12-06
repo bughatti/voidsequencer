@@ -44,16 +44,19 @@ Don't like the suggested rotation? Make your own, completely. Every button has a
 - **Share as text** — export a rotation and paste it in Discord or to a friend; they import it in one click. Plain readable text, so anyone can check what it casts.
 - **Rename, delete, restore** — and "Restore suggested steps" puts the suggested steps back into your copy.
 
-### WoW Forever: Rogue Battlegrounds
-- **A battleground talent build** — "Subtlety daggers (battlegrounds)" in the build list: the build most WoW Forever Subtlety rogues run in battlegrounds. With dual specs, pick it while your second talent set is active.
-- **PvP mode plays it for you** — set the switch to PvP and key 1 opens from Stealth with Premeditation and Cheap Shot, builds with Hemorrhage, keeps Ghostly Strike and Shank going, and finishes with Eviscerate, with Cold Blood and Blood Fury used on cooldown. Your sword set keeps its own rotation.
+### WoW Forever: Rogue — Dungeon, PvP and Farming
+- **One switch, three things to do** — the switch next to your key says what key 1 is set up for: **Dungeon**, **PvP** or **Farming**. Right-click it to pick one. In Dungeon, a left-click flips Single Target / AoE as before, when your rotation has an AoE version (the Mutilate one doesn't: it's the same on packs, so the switch just says Dungeon). Picking one in a fight takes effect when the fight ends.
+- **Dungeon follows your talents** — with Mutilate learned, key 1 runs a Mutilate rotation: two Mutilates, then Eviscerate or Slice and Dice, Shank and Cold Blood on cooldown, and any press from Stealth opens (Cheap Shot alone, Mutilate in a group). Without it, your Sinister Strike or Backstab rotation runs.
+- **PvP** — key 1 opens from Stealth with Premeditation and Cheap Shot, builds with Hemorrhage, keeps Ghostly Strike and Shank going, and finishes with Eviscerate, with Cold Blood and Blood Fury used on cooldown. Your sword set keeps its own PvP rotation.
+- **Farming** — for stealth gold runs (pickpocketing, then a boss): every press opens from Stealth with Premeditation and Garrote, then Hemorrhage with Expose Armor, Slice and Dice and Death Mark as the finishers. Pick Pocket and Sap stay on your own keys. It shows up once your talent set has Hemorrhage.
+- **Talent builds for each** — "Mutilate daggers (dungeons + raids)", "Subtlety daggers (battlegrounds)" (plus a survival version) and "Farming" in the build list. With dual specs, pick a build while the talent set you want it on is active.
 - **Made for how WoW Forever casts** — on WoW Forever a key press stops at the first spell that can't go off, so every cooldown gets its own press and a dodged or parried strike never leaves the key stuck.
-- **With VoidBars** — switching to PvP mode can also swap your other keys and your gear to a PvP setup.
+- **With VoidBars** — each of the three keeps its own keys 2-7, Shift 1-7 and gear, and they swap with the switch.
 
 ### Your Key, Your Call
 - **Enable toggle** — switch it off and key 1 goes back to whatever you had bound there.
 - **Any key or the mouse wheel** — Set Keybind takes a key, the mouse wheel (up or down: each notch is one press), mouse buttons 3-5, or an Alt / Ctrl / Shift combination.
-- **Mode switch key** — pick a second key and each press flips Single Target / AoE (and PvP when your build has one), like clicking the switch. Works in combat and with the on-screen switch hidden.
+- **Mode switch key** — pick a second key and each press flips Single Target / AoE, like clicking the switch. Works in combat and with the on-screen switch hidden.
 - **Key press light** (optional) — a small square that lights while your rotation key is down and stays lit for 1 second after your last press, so you can see at a glance whether you're still pressing it. Drag it anywhere while the options are open; pick its size and color.
 - **Rotation check** — shows how many of the rotation's spells you have, like "6 of 9 spells, the rest join as you learn them".
 

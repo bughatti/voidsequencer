@@ -1,5 +1,14 @@
 # VoidSequencer Changelog
 
+## 1.4.5 — 2026-12-06
+
+- **WoW Forever rogue: the switch now picks what you're doing: Dungeon, PvP or Farming.** Right-click the switch to pick one; it shows the one you're in ("Dungeon: ST", "PvP", "Farming"). In Dungeon, left-click flips Single Target / AoE as before; with Mutilate, which has no AoE version, the switch just says "Dungeon". **What changed:** PvP is no longer the third stop when you click through ST and AoE, and the mode switch key now flips only Single Target / AoE. If you were in PvP mode, you're still in PvP. Picking one in a fight takes effect when the fight ends. Other classes and retail: nothing changes.
+- **WoW Forever rogue: Dungeon follows your talents. With Mutilate learned, key 1 runs a Mutilate rotation** for daggers in dungeons and raids. Two Mutilates, then a finisher: Eviscerate first, Slice and Dice next. A plain Mutilate press keeps combo points coming even when a Mutilate is dodged. Shank has its own press, and Cold Blood goes out on cooldown. From Stealth any press opens: Cheap Shot when you're alone, Mutilate in a group. Nothing to pick: without Mutilate, your Sinister Strike or Backstab rotation runs as before.
+- **WoW Forever rogue: Farming, for stealth gold runs** (pickpocketing, then a boss). From Stealth every press opens with Premeditation and Garrote, then Hemorrhage with Expose Armor as the first finisher (the opener's 5 combo points), then Slice and Dice and Death Mark, plus Ghostly Strike and Shank. Key 1 casts the finishers itself, so each goes out with the combo points built for it. Blood Fury isn't on key 1, and Pick Pocket and Sap stay on your own keys. Farming shows up once your talent set has Hemorrhage.
+- **WoW Forever rogue: new talent build "Mutilate daggers (dungeons + raids)", 31/19/1.** This is the dagger set that real level-60 Forever rogues run most for PvE: Seal Fate, Mutilate, Cold Blood, Relentless Strikes and Venom, plus Puncturing Wounds and Precision from Combat. One change from theirs: Lightning Reflexes 2 instead of Efficient Strikes, which does nothing for Mutilate.
+- **WoW Forever rogue: new talent build "Farming", 8/12/31.** One Subtlety set for battlegrounds and for stealth gold farming (pickpocketing, Sap and slip past): Quick Getaway (Sap two targets), Camouflage 3 (Stealth 15% less slow), Master of Deception 3, Opportunity 5, Heightened Senses 2 and Death Mark. It keeps the escapes (Endurance, Improved Sprint, Elusiveness, Preparation) and gives up Cold Blood, Lethality, Vigor and Improved Gouge.
+- **With VoidBars:** each of Dungeon, PvP and Farming keeps its own keys 2-7, Shift 1-7 and gear, and they swap with the switch.
+
 ## 1.4.4 — 2026-12-03
 
 - **VoidHub window:** VoidDungeon is listed as part of VoidMap now (it moved into VoidMap 0.4.0).

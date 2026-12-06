@@ -123,8 +123,8 @@ mkClear:SetScript("OnClick", function() if VS.SetModeKey then VS.SetModeKey(nil)
 local function modeKeyTip(self)
 	GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
 	GameTooltip:AddLine("Mode switch key")
-	GameTooltip:AddLine("Each press flips the mode, like clicking the ST / AoE switch: Single Target, AoE"
-		.. " (and PvP when your build has one), then back. Works in combat, and with the switch hidden.", 1, 1, 1, true)
+	GameTooltip:AddLine("Each press flips Single Target / AoE, like clicking the switch. Works in combat, and with the"
+		.. " switch hidden. (PvP and Farming have one rotation each: pick those by right-clicking the switch.)", 1, 1, 1, true)
 	GameTooltip:AddLine("A key on its own or with Alt / Ctrl / Shift. The game can't bind Shift alone."
 		.. " Clear gives the key back what it did before.", 0.7, 0.7, 0.7, true)
 	GameTooltip:Show()
