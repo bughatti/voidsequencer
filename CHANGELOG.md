@@ -1,5 +1,10 @@
 # VoidSequencer Changelog
 
+## 1.4.6 — 2026-12-07
+
+- **Key 1 stays empty after a talent spec switch.** Each spec keeps its own action bars, and the other spec's bars could bring a spell back onto key 1's button (Cold Blood after switching to Dungeon). After a spec switch, key 1's slots are checked again once the bars are in and a spell there is taken off, as when the game places a new spell there. It stays in your spellbook.
+- **WoW Forever rogue: Farming can be picked from Dungeon on your other talents.** With VoidBars 1.4.6, each setup keeps its own talents and the switch activates them. Farming needs your Secondary (Hemorrhage) talents, so on your Primary talents it was greyed out and the switch could never get there. Now it says "activates your Secondary talents": pick it, stand still for the 5-second cast, and Farming goes on. Until the talents are on, key 1 runs your Dungeon rotation. Without VoidBars, or before Farming has kept its talents once, nothing changes.
+
 ## 1.4.5 — 2026-12-06
 
 - **WoW Forever rogue: the switch now picks what you're doing: Dungeon, PvP or Farming.** Right-click the switch to pick one; it shows the one you're in ("Dungeon: ST", "PvP", "Farming"). In Dungeon, left-click flips Single Target / AoE as before; with Mutilate, which has no AoE version, the switch just says "Dungeon". **What changed:** PvP is no longer the third stop when you click through ST and AoE, and the mode switch key now flips only Single Target / AoE. If you were in PvP mode, you're still in PvP. Picking one in a fight takes effect when the fight ends. Other classes and retail: nothing changes.

@@ -2580,11 +2580,21 @@ local ACT_LABEL = { [""] = "Dungeon", pvp = "PvP", farm = "Farming" }
 -- the activity in effect: the saved one while this rotation offers it. Before the spellbook has loaded (the first
 -- seconds after login) the saved one stands: it can't be checked yet, and dropping to Dungeon for a moment would make
 -- VoidBars swap your keys and gear away and back.
+-- VoidBars (1.4.6+) keeps talents per setup and activates them when you switch: "Primary" / "Secondary" when the
+-- activity's setup brings its own talents (12-07: Farming needs the Secondary talents, so from Dungeon on Primary it
+-- was greyed out and the switch could never get there). Meanwhile key 1 runs the Dungeon rotation (the secure button
+-- falls back when the activity's list is empty) until the talents are on.
+local function talentsComing(a)
+	local vb = _G.VoidBars
+	local ok, g = pcall(function() return vb and vb.ActivityTalents and vb.ActivityTalents(a) end)
+	return ok and g or nil
+end
 local function curAct()
 	local a = VoidSequencerDB and VoidSequencerDB.act
 	if a ~= "pvp" and a ~= "farm" then return "" end
 	if not spellbookReady() then return a end
 	if VS.acts and VS.acts[a] then return a end
+	if talentsComing(a) then return a end
 	return ""
 end
 -- PvP as the switch has it (kept for VoidBars 1.4.x, which asks this)
@@ -2612,7 +2622,7 @@ VS.RefreshSwitch = function() PushMode() end
 function VS.SetActivity(a)
 	if a == "dungeon" then a = "" end
 	a = a or ""
-	if a ~= "" and not (VS.acts and VS.acts[a]) then return end
+	if a ~= "" and not (VS.acts and VS.acts[a]) and not talentsComing(a) then return end
 	if not VoidSequencerDB then return end
 	VoidSequencerDB.act = (a ~= "") and a or nil
 	if InCombatLockdown() then
@@ -2627,8 +2637,10 @@ function VS.ActivityList()
 	if a.pvp then out[#out + 1] = { key = "pvp", label = "PvP", ok = true } end
 	if a.farmDefined then
 		local d = DEFAULTS[currentSpec]
-		out[#out + 1] = { key = "farm", label = "Farming", ok = a.farm,
-			why = (not a.farm and d and d.farmNeeds) and ("needs " .. d.farmNeeds .. " (your farming talent set)") or nil }
+		local coming = not a.farm and talentsComing("farm")
+		out[#out + 1] = { key = "farm", label = "Farming", ok = a.farm or (coming and true or false),
+			why = (coming and ("activates your " .. coming .. " talents"))
+				or ((not a.farm and d and d.farmNeeds) and ("needs " .. d.farmNeeds .. " (your farming talent set)")) or nil }
 	end
 	return out
 end
@@ -4494,16 +4506,44 @@ local function ClearPushedKey1()
 		end
 	end
 end
+-- Dual spec: each talent spec keeps its own action bars, and switching loads the other spec's saved bars a moment
+-- AFTER the switch (the user, 2026-12-07: PvP -> Dungeon put Cold Blood on 1; the push above had been emptied, then
+-- the Primary spec's own bars brought it back). After a spec switch the key-1 slots are checked again once the bars
+-- have settled, and a spell there is taken off the same way.
+local afterSwap = false
+local cursorTries = 0
+local function ClearKey1AfterSwap()
+	if InCombatLockdown() then afterSwap = true return end   -- again when the fight ends
+	-- something on the cursor (you're moving a spell or item): again a second later, for up to a minute (Sol 12-07:
+	-- the retry only came after a fight)
+	if GetCursorInfo() then
+		afterSwap = true
+		if cursorTries < 60 then cursorTries = cursorTries + 1; C_Timer.After(1, ClearKey1AfterSwap) end
+		return
+	end
+	afterSwap, cursorTries = false, 0
+	if not OwnsKey1() then return end
+	for slot in pairs(KEY1_SLOTS) do
+		local t, id = GetActionInfo(slot)
+		if t == "spell" and id then pushed[slot] = id end
+	end
+	ClearPushedKey1()
+end
 local pushWatch = CreateFrame("Frame")
 pushWatch:RegisterEvent("SPELL_PUSHED_TO_ACTIONBAR")
 pushWatch:RegisterEvent("PLAYER_REGEN_ENABLED")
+pushWatch:RegisterEvent("ACTIVE_TALENT_GROUP_CHANGED")
 pushWatch:SetScript("OnEvent", function(_, event, spellID, slot)
 	if event == "SPELL_PUSHED_TO_ACTIONBAR" then
 		if not (KEY1_SLOTS[slot] and OwnsKey1()) then return end
 		pushed[slot] = spellID
 		C_Timer.After(0.5, ClearPushedKey1)   -- let the game finish placing it first
-	elseif next(pushed) then
-		C_Timer.After(0.5, ClearPushedKey1)
+	elseif event == "ACTIVE_TALENT_GROUP_CHANGED" then
+		C_Timer.After(1.5, ClearKey1AfterSwap)   -- the spec's own bars come in after the switch
+		C_Timer.After(4, ClearKey1AfterSwap)
+	else   -- a fight ended
+		if afterSwap then C_Timer.After(0.5, ClearKey1AfterSwap)
+		elseif next(pushed) then C_Timer.After(0.5, ClearPushedKey1) end
 	end
 end)
 
