@@ -292,6 +292,55 @@ local PALADIN_TANK_BUILD = { name = "Protection (tank leveling)", build = {
 	{ 105636, 5 },   -- Anticipation: the rest, +20 defense
 } }
 
+-- WoW Forever Warrior (2026-12-07, a CurseForge request: "any plans for fury and prot war?"). Built from MEASURED data
+-- (tools/cmd/warrior-data): the 1,049 warriors in our own WoW Forever combat logs, their talents read from Blizzard's
+-- profile API (talent tree 1117, static-forever-us), spell facts from the game's own DB2 (build 1.60.1.71309).
+-- Builds = the single most common full level-60 build of each (Fury 75 of 216 players, Protection 68 of 313), in BUY
+-- ORDER (the stager buys down the list and comes back to anything still gated; 5 points per row), following how the
+-- leveling warriors (30-59) spend their points.
+local WARRIOR_FURY_BUILD = { name = "Fury (dual wield)", build = {
+	{ 105939, 5 },   -- Cruelty: +5% crit (Fury row 1)
+	{ 105937, 5 },   -- Unbridled Wrath: rage from your hits (row 2)
+	{ 105931, 4 },   -- Enrage (row 3)
+	{ 105953, 3 },   -- Furious Precision (row 3)
+	{ 105933, 5 },   -- Dual Wield Specialization (row 4)
+	{ 113636, 1 },   -- Reckless Swings (row 4; 15 s cooldown, 1 s GCD)
+	{ 105927, 1 },   -- Death Wish (row 5)
+	{ 105932, 2 },   -- Improved Execute (row 4)
+	{ 105928, 3 },   -- Flurry (row 6)
+	{ 105977, 2 },   -- Improved Whirlwind: 8 s cooldown (row 6)
+	{ 105930, 1 },   -- Bloodthirst (row 7; most have it by level 40-44)
+	{ 105978, 2 },   -- Improved Berserker Rage (row 5)
+	{ 105956, 3 },   -- Improved Rend (Arms row 1)
+	{ 105954, 3 },   -- Improved Tactical Mastery (Arms row 2)
+	{ 105951, 1 },   -- Anger Management (Arms row 3)
+	{ 105950, 3 },   -- Deep Wounds (Arms row 3)
+	{ 105952, 2 },   -- Improved Overpower (Arms row 2)
+	{ 105947, 2 },   -- Impale (Arms row 4)
+	{ 105958, 3 },   -- Improved Heroic Strike (Arms row 1)
+} }
+local WARRIOR_PROT_BUILD = { name = "Protection (tank)", build = {
+	{ 105976, 5 },   -- Shield Specialization (Protection row 1)
+	{ 105969, 3 },   -- Improved Revenge (row 2)
+	{ 105975, 2 },   -- Anticipation 2: opens row 3 (the rest at row 5)
+	{ 105970, 1 },   -- Last Stand (row 3)
+	{ 105971, 2 },   -- Master of Defense (row 3)
+	{ 110856, 3 },   -- Defiance (row 3)
+	{ 105966, 1 },   -- Vanguard: Charge in Defensive Stance too (row 4)
+	-- Improved Thunder Clap, not the rest of Anticipation (2026-12-07: 72% of the top level-60 tanks' dungeon runs take
+	-- it, only 8 of 25 max Anticipation; the #2 build in our own logs too). Opens row 5
+	{ 105972, 3 },   -- Improved Thunder Clap (row 2)
+	{ 105965, 1 },   -- Concussion Blow (row 5; off the GCD)
+	{ 105961, 3 },   -- Focused Rage (row 5)
+	{ 105964, 2 },   -- Improved Shield Wall (row 5)
+	{ 105962, 5 },   -- Bastion (row 6)
+	{ 105959, 1 },   -- Shield Slam (row 7; most tanks have it by level 40-44)
+	{ 105939, 5 },   -- Cruelty (Fury row 1)
+	{ 105937, 5 },   -- Unbridled Wrath (Fury row 2)
+	{ 105931, 5 },   -- Enrage (Fury row 3)
+	{ 105957, 4 },   -- Deflection (Arms row 1)
+} }
+
 local DEFAULTS = {
 	-- WoW Forever Paladin, leveling 1-60 (no specs in Forever; keyed by class).
 	-- Built from Forever leveling guides (Oct 2026). Forever changes
@@ -369,6 +418,83 @@ local DEFAULTS = {
 			{ "Judgement", "Swift Judgement", "/castsequence reset=28/combat Seal of Fury, null", "Holy Strike" },
 		},
 		builds = { PALADIN_TANK_BUILD },
+	},
+	-- WoW Forever Warrior, Fury (2026-12-07; see WARRIOR_FURY_BUILD for where the data comes from). Measured on the
+	-- Bloodthirst warriors in our logs (levels 40-59: no level-60 warrior PvE fights in them), per active minute:
+	-- Bloodthirst 5.5-6.8 (cooldown 6 s) and Whirlwind 4.5-5.3 (8 s with Improved Whirlwind) both on cooldown, neither
+	-- first (Bloodthirst 56-58% when both were ready); Reckless Swings on cooldown (15 s, a 1 s GCD); Heroic Strike the
+	-- rage dump (~3/min, median rage 64); Execute 1.5-2; Bloodrage ~1 (on cooldown). Packs: Whirlwind first, Cleave
+	-- the dump. They fight in Berserker Stance (72-79%; Whirlwind needs it). On WoW Forever a failed on-GCD spell ends
+	-- the press, so every on-GCD cooldown has its own step; off-GCD spells (Bloodrage, Heroic Strike, Cleave) lead.
+	-- Heroic Strike / Cleave don't lead every step: a macro can't see rage, and on every press they'd starve
+	-- Bloodthirst (two steps in eight, rev 2). Below the level a spell comes at it's trimmed out: then Rend / Victory Rush stand in (the line after
+	-- a known on-GCD spell never runs when it's on cooldown, so they only fire while it isn't learned yet).
+	-- Not on key 1: Charge / Intercept (gap closers), Death Wish (3 min), Pummel, shouts (own keys).
+	-- rev 2 (2026-12-07, checked against the top level-60 WoW Forever Fury warriors' logged dungeon runs: 25 players,
+	-- ~450 minutes): Whirlwind FIRST (pressed before Bloodthirst 80% of the time when both were ready); Execute 3.3/min
+	-- (4.1-4.6 on bosses) and their #1 cast while both strikes are down: two steps; Berserker Rage on cooldown (every
+	-- player, ~every 33 s; it's on the GCD here: its own step); Reckless Swings opens pulls, then on cooldown (the cycle
+	-- starts with it); rage dumps ~8/min (nearly every swing): Heroic Strike / Cleave lead two steps.
+	["FOREVER_WARRIOR"] = {
+		label = "Warrior: Fury (WoW Forever)",
+		rev = 2,
+		mods = {},
+		st = {
+			{ "Bloodrage", "Reckless Swings" },
+			{ "Whirlwind", "Victory Rush" },
+			{ "Heroic Strike", "Bloodthirst", "Rend" },
+			{ "Execute" },
+			{ "Whirlwind" },
+			{ "Heroic Strike", "Bloodthirst" },
+			{ "Execute" },
+			{ "Berserker Rage" },
+		},
+		aoe = {
+			{ "Bloodrage", "Whirlwind", "Rend" },
+			{ "Cleave", "Bloodthirst" },
+			{ "Reckless Swings" },
+			{ "Cleave", "Whirlwind" },
+			{ "Bloodthirst" },
+			{ "Berserker Rage" },
+		},
+		builds = { WARRIOR_FURY_BUILD, WARRIOR_PROT_BUILD },
+	},
+	-- WoW Forever Warrior, Protection (tank). Measured on the Shield Slam warriors (Defensive Stance 98-100% of the
+	-- time), per active minute: Shield Slam ~8 and Shield Block ~7-9 (off the GCD, 5 s) on cooldown, Revenge ~7 (after
+	-- a block / dodge / parry), Shield Slam before Revenge, both before Thunder Clap (2.2-3 on one target, ~4.4 on packs);
+	-- Sunder Armor fills (1.6-2.7; tanks below 40, before Shield Slam, use it as the main strike at 8/min); Heroic Strike
+	-- the dump on one target, Cleave on packs. Shield Block leads the Shield Slam / Revenge presses. Picked by itself
+	-- once you know Shield Slam (autoKnown), or in the Rotation menu. Not on key 1: Taunt, Concussion Blow (a stun),
+	-- Shield Wall / Last Stand, Charge, shouts (Demoralizing Shout too: every top tank uses it, 1.5-1.8/min, on its own key).
+	-- rev 2 (2026-12-07, checked against the top level-60 WoW Forever tanks' logged dungeon runs: 25 players, ~480
+	-- minutes): the priority holds (Shield Slam > Revenge > Thunder Clap, Shield Block on cooldown); on packs Thunder Clap
+	-- ~5.7/min (on cooldown: two steps) and Cleave ~10.5/min (nearly every swing: it leads three steps); on one target
+	-- Heroic Strike ~4.8/min: it now leads the plain Sunder press too.
+	["FOREVER_WARRIOR:Tank"] = {
+		label = "Warrior: Protection tank (WoW Forever)",
+		autoKnown = { "Shield Slam" },
+		rev = 2,
+		mods = {},
+		st = {
+			{ "Shield Block", "Shield Slam", "Sunder Armor" },
+			{ "Shield Block", "Revenge" },
+			{ "Heroic Strike", "Sunder Armor" },
+			{ "Shield Block", "Shield Slam", "Sunder Armor" },
+			{ "Shield Block", "Revenge" },
+			{ "Heroic Strike", "Sunder Armor" },
+			{ "Shield Block", "Shield Slam", "Sunder Armor" },
+			{ "Shield Block", "Revenge" },
+			{ "Thunder Clap" },
+		},
+		aoe = {
+			{ "Shield Block", "Thunder Clap" },
+			{ "Cleave", "Shield Slam", "Sunder Armor" },
+			{ "Shield Block", "Revenge" },
+			{ "Cleave", "Thunder Clap" },
+			{ "Shield Block", "Shield Slam", "Sunder Armor" },
+			{ "Cleave", "Revenge" },
+		},
+		builds = { WARRIOR_PROT_BUILD, WARRIOR_FURY_BUILD },
 	},
 	-- WoW Forever Rogue, leveling 1-60 with swords (Combat). From the Forever leveling guides
 	-- (Oct 2026): Sinister Strike builds, Slice and Dice is kept up, Eviscerate finishes,
@@ -1666,6 +1792,17 @@ local function detectSpec()
 		local base = "FOREVER_" .. classFile
 		local pick = VoidSequencerCharDB and VoidSequencerCharDB.rotPick and VoidSequencerCharDB.rotPick.forever
 		if type(pick) == "string" and DEFAULTS[pick] and pick:sub(1, #base + 1) == base .. ":" then return pick end
+		if pick == base then return base end   -- the class rotation picked on purpose
+		-- nothing picked: a variant that marks itself by a spell you know (the warrior tank: Shield Slam, 2026-12-07)
+		for key, d in pairs(DEFAULTS) do
+			if d.autoKnown and not d.hidden and key:sub(1, #base + 1) == base .. ":" then
+				for _, sp in ipairs(d.autoKnown) do
+					local info = C_Spell.GetSpellInfo(sp)
+					local id = info and info.spellID
+					if id and C_SpellBook.IsSpellKnown and C_SpellBook.IsSpellKnown(id) then return key end
+				end
+			end
+		end
 		return base
 	end
 	local i = GetSpecialization and GetSpecialization()
@@ -4462,9 +4599,10 @@ function VS.SetRotationPick(key)
 	VoidSequencerCharDB = VoidSequencerCharDB or {}
 	VoidSequencerCharDB.rotPick = VoidSequencerCharDB.rotPick or {}
 	if IS_FOREVER then
-		-- WoW Forever: one pick per character (the spec API is a placeholder there); the class rotation = nil
-		local _, classFile = UnitClass("player")
-		VoidSequencerCharDB.rotPick.forever = (key and key ~= ("FOREVER_" .. tostring(classFile))) and key or nil
+		-- WoW Forever: one pick per character (the spec API is a placeholder there). The class rotation picked on purpose
+		-- is kept too (2026-12-07): without a pick a variant can choose itself (the warrior tank, by Shield Slam), and a
+		-- Protection warrior who wants Fury must be able to say so.
+		VoidSequencerCharDB.rotPick.forever = key or nil
 	else
 		local i = GetSpecialization and GetSpecialization()
 		local specID = i and GetSpecializationInfo(i)
@@ -4708,4 +4846,5 @@ VS._test = {
 	-- what LoadSequences found the rotation offers (PvP, Farming): set by hand offline
 	setActs = function(t) VS.acts = t end,
 	loadSequences = function() LoadSequences() end,
+	detectSpec = function() return detectSpec() end,
 }

@@ -1,6 +1,6 @@
 # VoidSequencer - One Button Rotation Helper
 
-**Works on:** WoW Midnight · WoW Forever (Rogue, Paladin and Hunter so far)
+**Works on:** WoW Midnight · WoW Forever (Rogue, Warrior, Paladin and Hunter so far)
 
 **One key, your whole rotation: built from what the best players actually press.**
 
@@ -53,6 +53,14 @@ Don't like the suggested rotation? Make your own, completely. Every button has a
 - **Made for how WoW Forever casts** — on WoW Forever a key press stops at the first spell that can't go off, so every cooldown gets its own press and a dodged or parried strike never leaves the key stuck.
 - **With VoidBars** — each of the three keeps its own keys 2-7, Shift 1-7 and gear, and they swap with the switch.
 
+### WoW Forever: Warrior — Fury and Protection (new, tell us how it plays)
+- **Built from real WoW Forever warriors** — the spells, their order and the talent builds come from over a thousand warriors seen on WoW Forever and their talents, not from a Classic guide.
+- **Fury** — Whirlwind first, then Bloodthirst, both on cooldown; Execute often (it matters most on bosses), Reckless Swings to open, Berserker Rage on cooldown, Heroic Strike as the rage dump; on packs Whirlwind first and Cleave. Fight in Berserker Stance (Whirlwind needs it).
+- **Protection (tank)** — Shield Block, Shield Slam and Revenge on cooldown, Thunder Clap (on cooldown on packs), Sunder Armor in between, Heroic Strike on one target and Cleave on packs. Stay in Defensive Stance. Picked by itself once you have Shield Slam; or pick either under **Rotation** in `/vseq`.
+- **Talent builds** — "Fury (dual wield)" and "Protection (tank)", the most common full builds of level-60 warriors on WoW Forever (the tank build takes Improved Thunder Clap).
+- Charge, Taunt, Death Wish, Concussion Blow, Demoralizing Shout (keep it up on packs and bosses), your other shouts and your big defensives stay on your own keys.
+- Something feels off? Come tell us on Discord and we'll tune it with you.
+
 ### Your Key, Your Call
 - **Enable toggle** — switch it off and key 1 goes back to whatever you had bound there.
 - **Any key or the mouse wheel** — Set Keybind takes a key, the mouse wheel (up or down: each notch is one press), mouse buttons 3-5, or an Alt / Ctrl / Shift combination.
@@ -96,7 +104,7 @@ Yes. VoidSequencer is a one-button macro: a secure button whose macro is rebuilt
 
 ## Compatibility
 - **WoW Midnight** 12.1.5 (Season 2): every spec
-- **WoW Forever**: Rogue, Paladin and Hunter rotations so far; on other classes build your own
+- **WoW Forever**: Rogue, Warrior, Paladin and Hunter rotations so far; on other classes build your own
 - Works on its own; no other addon needed.
 
 ---

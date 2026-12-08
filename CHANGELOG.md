@@ -1,5 +1,15 @@
 # VoidSequencer Changelog
 
+## 1.4.7 — 2026-12-07
+
+- **WoW Forever: Warrior rotations, Fury and Protection (new; tell us how they play).** Built from what real WoW Forever warriors do: the spells, their order and how often each goes out were measured on over a thousand warriors in WoW Forever, with their talents.
+  - **Fury:** Whirlwind first, then Bloodthirst, both on cooldown; Execute often, Reckless Swings to open, Berserker Rage and Bloodrage on cooldown, Heroic Strike as the rage dump; on packs Whirlwind first and Cleave. Fight in Berserker Stance.
+  - **Protection (tank):** Shield Block, Shield Slam and Revenge on cooldown, Thunder Clap (on cooldown on packs), Sunder Armor in between, Heroic Strike on one target and Cleave on packs. Stay in Defensive Stance. It's picked by itself once you know Shield Slam; pick either one under Rotation in /vseq. Demoralizing Shout stays on its own key.
+  - **Talent builds:** "Fury (dual wield)" and "Protection (tank)", the most common full builds of level-60 warriors on WoW Forever (the tank build takes Improved Thunder Clap).
+  - Before you learn a spell it's left out; Rend, Victory Rush and Sunder Armor stand in while you level.
+  - Something feels off? Come tell us on Discord and we'll tune it with you.
+- A rotation you pick under Rotation now stays picked even when it's your class's main one (so a warrior with Shield Slam can keep Fury).
+
 ## 1.4.6 — 2026-12-07
 
 - **Key 1 stays empty after a talent spec switch.** Each spec keeps its own action bars, and the other spec's bars could bring a spell back onto key 1's button (Cold Blood after switching to Dungeon). After a spec switch, key 1's slots are checked again once the bars are in and a spell there is taken off, as when the game places a new spell there. It stays in your spellbook.
