@@ -1,5 +1,14 @@
 # VoidSequencer Changelog
 
+## 1.4.8 — 2026-12-10
+
+- **WoW Forever rogue: raid rotations, built from the top players' raid fights** in Hyjal Summit and Barrow Deeps (raids opened 12-09). We measured which spells they press, how often, and what comes before each finisher.
+  - **Mutilate (Assassination) changed:** one Mutilate, then a finisher. Slice and Dice goes up first, then three Eviscerates to each Slice and Dice. Before, it waited for two Mutilates and put Eviscerate first, so far fewer finishers went out than the top players use. Shank now has two presses, and Cold Blood rides on them.
+  - **Subtlety (new):** with Hemorrhage learned and no Mutilate, Dungeon runs a Subtlety rotation. Hemorrhage builds. Death Mark and Rupture are the main finishers, with Slice and Dice in between. Shank and Premeditation go out on cooldown, and Garrote follows Ghostly Strike. Any press from Stealth opens with Garrote. Vanish and Preparation stay on your own keys.
+  - Combat stays as it is. Its rotation already matches the top Combat rogues closely: Sinister Strike, Shank on cooldown, and Eviscerate and Slice and Dice about equally often.
+- **WoW Forever rogue: two new talent builds**, the most common ones in those raids. "Subtlety (raids)" is 12/8/31, with Boot Knife, Death Mark and Initiative. "Combat (raids)" is 16/35/0, with Flash of Steel, Blade Flurry and Adrenaline Rush. The Mutilate build stays as it is: 31/19/1 is what most Assassination rogues run in those raids.
+- Something feels off? Come tell us on Discord and we'll tune it with you.
+
 ## 1.4.7 — 2026-12-07
 
 - **WoW Forever: Warrior rotations, Fury and Protection (new; tell us how they play).** Built from what real WoW Forever warriors do: the spells, their order and how often each goes out were measured on over a thousand warriors in WoW Forever, with their talents.

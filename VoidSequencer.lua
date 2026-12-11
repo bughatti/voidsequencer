@@ -787,6 +787,62 @@ local DEFAULTS = {
 				{ 105730, 3 },   -- Aggression: Eviscerate +15%
 				{ 105760, 1 },   -- Opportunity: Mutilate / Garrote +4% (Subtlety row 1)
 			} },
+			-- 2026-12-10: Subtlety for raids, the single most common build of the Subtlety rogues in the top players' raid
+			-- fights (Hyjal Summit + Barrow Deeps): 12/8/31 is the split of 179 of their 194 players (92%), and this exact set
+			-- is the most common one (32 players; the next, 28, takes Improved Expose Armor 2 + Lethality 1 in place of
+			-- Improved Slice and Dice 3). Key 1 runs the Subtlety raid rotation with it (Hemorrhage known, see SUB_RAID_ORDER).
+			-- Subtlety row by row first (Hemorrhage at 22 points, Boot Knife, Death Mark), then Assassination, then Combat.
+			{ name = "Subtlety (raids)", build = {
+				{ 105760, 5 },   -- Opportunity: Garrote / Backstab / Ambush +20% (Subtlety row 1)
+				{ 105761, 2 },   -- Master of Deception
+				{ 105745, 2 },   -- Dirty Deeds: Garrote from the front, -20 Energy (row 2)
+				{ 105757, 2 },   -- Dirty Tricks
+				{ 105756, 1 },   -- Camouflage
+				{ 105743, 1 },   -- Premeditation (row 3; key 1, on cooldown)
+				{ 105752, 3 },   -- Serrated Blades: ignore 9% armor, Rupture +30% (opens Hemorrhage)
+				{ 105755, 3 },   -- Initiative: Garrote gives a second point
+				{ 105754, 1 },   -- Ghostly Strike (row 4; Garrote without Stealth for 7 s)
+				{ 105753, 2 },   -- Elusiveness
+				{ 110867, 1 },   -- Quick Getaway (needs Dirty Tricks)
+				{ 105748, 1 },   -- Hemorrhage (row 5)
+				{ 105746, 1 },   -- Preparation
+				{ 105750, 5 },   -- Boot Knife: Shank gives 2 points (row 6)
+				{ 110866, 1 },   -- Death Mark (row 7, the 31st point; needs Preparation)
+				{ 105722, 5 },   -- Malice: +5% crit (Assassination row 1)
+				{ 105721, 3 },   -- Ruthlessness: finishers 60% to give a point back (row 2)
+				{ 105739, 3 },   -- Improved Slice and Dice: +45% duration
+				{ 105718, 1 },   -- Blood Splatter: Rupture +6 s, Garrote +9 s (row 3)
+				{ 105708, 3 },   -- Coup de Grace: Eviscerate and Death Mark +20% (Combat row 1)
+				{ 105741, 2 },   -- Efficient Strikes: Hemorrhage -5 Energy
+				{ 105737, 3 },   -- Precision: +3% hit (row 2)
+			} },
+			-- 2026-12-10: Combat for raids, the most common build of the Combat rogues in the top players' raid fights (43 of
+			-- 125; 16/35/0 is 53% of them, 21/30/0 the rest). Their play matches the sword rotation above (per minute:
+			-- Sinister Strike 18.8, Shank 6.0, Eviscerate 2.7 at 4-5 points, Slice and Dice 2.6 at 1-2 points, Blade Flurry
+			-- and Adrenaline Rush on cooldown: those two stay on your keys). Combat row by row first.
+			{ name = "Combat (raids)", build = {
+				{ 105708, 3 },   -- Coup de Grace (Combat row 1)
+				{ 105741, 2 },   -- Efficient Strikes: Sinister Strike -5 Energy
+				{ 105737, 3 },   -- Precision (row 2)
+				{ 105738, 1 },   -- Deflection
+				{ 105732, 2 },   -- Improved Sprint
+				{ 105736, 2 },   -- Endurance (row 3)
+				{ 105759, 2 },   -- Composure
+				{ 105730, 3 },   -- Aggression (row 4)
+				{ 105726, 2 },   -- Weapon Expertise (needs Precision)
+				{ 108100, 1 },   -- Flawless Execution
+				{ 105727, 5 },   -- Hack and Slash (row 5)
+				{ 105728, 1 },   -- Blade Flurry
+				{ 113635, 2 },   -- Dual Wield Specialization
+				{ 105740, 5 },   -- Flash of Steel: Shank +15 Energy, 2 s shorter cooldown (row 6)
+				{ 105724, 1 },   -- Adrenaline Rush (row 7; needs Blade Flurry)
+				{ 105722, 5 },   -- Malice (Assassination row 1)
+				{ 105721, 3 },   -- Ruthlessness (row 2)
+				{ 105739, 3 },   -- Improved Slice and Dice
+				{ 105716, 2 },   -- Lethality (row 3, needs Malice)
+				{ 105720, 2 },   -- Vigor
+				{ 105715, 1 },   -- Cold Blood (row 4)
+			} },
 		},
 	},
 	-- WoW Forever Hunter (2026-11-17, the user: "he should have a forever hunter rotation, basic
@@ -1639,16 +1695,70 @@ DEFAULTS["FOREVER_ROGUE"].farmNeeds = "Hemorrhage"
 -- MEASURED (Scholomance trash, 2026-12-05 10:43-10:54): Mutilate needs no facing (24 of 42 hits landed from in front
 -- of the mob, no "must be behind"); crit 47.6% per hand; Seal Fate 11 extra points in 24 casts; 0 "requires combo
 -- points" fails; Relentless Strikes refunded on 7 of 9 finishers.
-local MUT_ORDER = "/castsequence [nostealth] reset=target/combat Mutilate, Mutilate, Eviscerate, Mutilate, Mutilate, Slice and Dice"
+-- rev 2 (2026-12-10, the top players' raid fights, Hyjal Summit + Barrow Deeps: 104 Assassination rogues, 198 boss
+-- kills, 740 minutes; 31/19/1 is 57% of them): they finish far more often than the rev 1 order did. Per minute:
+-- Mutilate 12.2, Eviscerate 6.6, Shank 4.8 (on cooldown, every 10.7 s), Slice and Dice 2.4 (every 21.5 s), Cold Blood
+-- on cooldown; ~1.3 Mutilates per finisher (Seal Fate makes one Mutilate 2-3 points), Rupture / Garrote / Expose Armor
+-- rare. Slice and Dice is their FIRST finisher (at ~5 s, after one Mutilate), then about three Eviscerates to each Slice
+-- and Dice. Rev 1 (two Mutilates per finisher, Eviscerate first) gave ~2 Eviscerates a minute in a press-by-press
+-- model of these presses (tools/cmd/rogue-raid-data -sim); this order gives Mutilate 11.5, Eviscerate 6.4, Shank 5.3,
+-- Slice and Dice 2.3. Shank now has two presses (a dead press while it's down is fine). Cold Blood leads the Shank
+-- presses (the order presses are at the 255-character limit); like before it goes onto the next Mutilate or Eviscerate.
+local MUT_ORDER = "/castsequence [nostealth] reset=target/combat Mutilate, Slice and Dice, Mutilate, Eviscerate, "
+	.. "Mutilate, Eviscerate, Mutilate, Eviscerate"
 local MUT_STEALTH = "/cast [stealth,nogroup]Cheap Shot;[stealth]Mutilate"
 do
 	local loop = {
-		{ "Cold Blood", MUT_STEALTH, MUT_ORDER },
+		{ MUT_STEALTH, MUT_ORDER },
+		{ "Cold Blood", MUT_STEALTH, "Shank" },
+		{ MUT_STEALTH, MUT_ORDER },
 		{ MUT_STEALTH, "Mutilate" },
-		{ "Cold Blood", MUT_STEALTH, MUT_ORDER },
-		{ MUT_STEALTH, "Shank" },
+		{ MUT_STEALTH, MUT_ORDER },
+		{ "Cold Blood", MUT_STEALTH, "Shank" },
 	}
 	DEFAULTS["FOREVER_ROGUE"].dungeonWhen = { { spell = "Mutilate", st = loop, aoe = loop } }
+end
+
+-- WoW Forever Rogue, Subtlety for raids (2026-12-10; the "Subtlety (raids)" talent set, 12/8/31, the build of 92% of the
+-- Subtlety rogues in the top players' raid fights). The rogue's Dungeon rotation whenever Hemorrhage is known and
+-- Mutilate isn't (d.dungeonWhen, after the Mutilate entry): the Subtlety talent sets (raids, battlegrounds, Farming)
+-- all teach Hemorrhage; before this they ran the Sinister Strike / Backstab rotation in Dungeon.
+-- MEASURED (Hyjal Summit + Barrow Deeps, 2026-12-09/10: 194 Subtlety rogues, 433 boss kills, 1,560 minutes; the 171
+-- pulls with this build's Improved Slice and Dice 3), per minute: Hemorrhage 15.5 (half of all their casts), Shank 4.7
+-- (on cooldown, every 10.9 s: Boot Knife 5 makes it 2 points), Death Mark 3.7 (every 13 s, 10 s cooldown, at 4-5
+-- points), Rupture 2.3 (every 23 s, its length with Blood Splatter, at 4-5 points), Garrote 2.0 and Ghostly Strike 1.7
+-- (every 28 s; 70% of their Garrotes come right after a Ghostly Strike, which lets Garrote go without Stealth for 7 s),
+-- Slice and Dice 1.3 (every 25 s, at 1-2 points), Premeditation on cooldown in combat (no Stealth needed on Forever),
+-- Eviscerate 0.3 (rare). First uses in a pull: Garrote from Stealth, then Death Mark (~7 s), Rupture (~10 s), Slice and
+-- Dice (~12 s). Between two Ruptures: one or two Death Marks.
+-- So: one order, Hemorrhage x2 -> Death Mark, Hemorrhage x2 -> Rupture, Hemorrhage -> Slice and Dice, Hemorrhage x2 ->
+-- Death Mark, on three presses (the other presses' Shank / Ghostly Strike / Garrote points come on top, so the
+-- finishers go out at ~4 points; Death Mark on its cooldown just waits in the order). Shank twice, Ghostly Strike, and a
+-- plain Garrote press twice (it only goes off in Ghostly Strike's 7 s or in Stealth; a failed press costs nothing while
+-- you mash). A plain Hemorrhage press (an order waiting on a finisher at 0 points gets its point back). In Stealth any
+-- press opens with Garrote (Dirty Deeds: from the front too). Checked in a press-by-press model of these presses
+-- (tools/cmd/rogue-raid-data -sim): Hemorrhage 14.8, Shank 4.9, Death Mark 3.2, Ghostly Strike 1.8, Rupture 1.6, Slice
+-- and Dice 1.6, Garrote 1.4. Not on key 1: Vanish (94% of theirs go straight into Garrote: key 1 does that from
+-- Stealth), Preparation, Kidney Shot, Expose Armor.
+local SUB_RAID_ORDER = "/castsequence [nostealth] reset=target/combat Hemorrhage, Hemorrhage, Death Mark, Hemorrhage, "
+	.. "Hemorrhage, Rupture, Hemorrhage, Slice and Dice, Hemorrhage, Hemorrhage, Death Mark"
+-- Premeditation in combat (the PvP / Farming rotations keep it to Stealth: their cond)
+local SUB_RAID_PREM = "/cast [harm,nodead]Premeditation"
+-- Garrote with no [stealth]: after Ghostly Strike (or as the opener)
+local SUB_RAID_GARROTE = "/cast Garrote"
+do
+	local loop = {
+		{ "Garrote", SUB_RAID_ORDER },
+		{ SUB_RAID_PREM, "Garrote", "Shank" },
+		{ "Garrote", "Ghostly Strike" },
+		{ "Garrote", SUB_RAID_ORDER },
+		{ SUB_RAID_GARROTE },
+		{ "Garrote", "Shank" },
+		{ "Garrote", SUB_RAID_ORDER },
+		{ "Garrote", "Hemorrhage" },
+		{ SUB_RAID_GARROTE },
+	}
+	table.insert(DEFAULTS["FOREVER_ROGUE"].dungeonWhen, { spell = "Hemorrhage", st = loop, aoe = loop })
 end
 
 -- Spec used when the character's current spec has no defaults defined yet.
@@ -2461,6 +2571,9 @@ for _, k in ipairs({
 }) do
 	if _G[k] then ERR_FILTER[_G[k]] = true end
 end
+-- WoW Forever only: the Subtlety raid rotation's own Garrote press fails "must be in Stealth" outside Ghostly Strike's
+-- 7 s (2026-12-10)
+if IS_FOREVER and SPELL_FAILED_ONLY_STEALTHED then ERR_FILTER[SPELL_FAILED_ONLY_STEALTHED] = true end
 local _origAddMessage = UIErrorsFrame.AddMessage
 UIErrorsFrame.AddMessage = function(self, msg, ...)
 	if type(msg) == "string" and ERR_FILTER[msg] then return end
