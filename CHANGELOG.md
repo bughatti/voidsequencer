@@ -1,5 +1,14 @@
 # VoidSequencer Changelog
 
+## 1.4.9 — 2026-12-13
+
+- **WoW Forever rogue, Subtlety raid rotation: Rupture now gets one more Hemorrhage first.** We checked a real dungeon run boss by boss. Death Mark and Rupture only reached 4-5 combo points when a Shank landed right before them. Two Hemorrhages alone gave 2-3, so almost half the Ruptures went out at 2-3 points. With the third Hemorrhage, our model puts low-point Ruptures at about 1 in 25 instead of about 1 in 4. Death Mark still goes out about as often as the top raid rogues use it, and Slice and Dice still goes out on 1-2 points.
+- **WoW Forever rogue: new talent build "Combat (dungeons + PvP)", 21/30/0.** In level-60 dungeons it beats the 16/35/0 raid build, and the rogues at the top of the WoW Forever PvP board carry both builds equally. It swaps Hack and Slash 4 and Adrenaline Rush for Vile Poisons 4 and Venom. Key 1 runs your Combat rotation with it: Backstab with a dagger, Sinister Strike otherwise.
+- **WoW Forever rogue on Combat: PvP now has Single Target and AoE too.** Left-click the switch in PvP to flip it, the same as in Dungeon (it's one setting, so it carries over between the two). AoE adds Blade Flurry on cooldown to your PvP rotation: 20% faster attacks and every swing hits a second target. Go back to Single Target before you Sap, Gouge or Blind someone next to your target, or the cleave breaks it. The Subtlety PvP rotation has no Blade Flurry, so its switch stays plain PvP.
+- **WoW Forever rogue: the "Must be in Stealth" error no longer flashes on screen** when key 1 tries Garrote outside Ghostly Strike's window. Those tries are on purpose and cost nothing.
+- **Key 1 stays empty after you learn new talents.** Applying a talent set at the trainer could put a new spell, like Premeditation, onto key 1's button. Key 1 is now checked again a moment after your spells change, the same way it is after a spec switch.
+- Something feels off? Come tell us on Discord and we'll tune it with you.
+
 ## 1.4.8 — 2026-12-10
 
 - **WoW Forever rogue: raid rotations, built from the top players' raid fights** in Hyjal Summit and Barrow Deeps (raids opened 12-09). We measured which spells they press, how often, and what comes before each finisher.

@@ -843,6 +843,36 @@ local DEFAULTS = {
 				{ 105720, 2 },   -- Vigor
 				{ 105715, 1 },   -- Cold Blood (row 4)
 			} },
+			-- 2026-12-13: Combat for dungeons and PvP, 21/30/0 (the user: "i thought combat is going to be for dungeons/pvp").
+			-- MEASURED: level-60 dungeons vs the dungeon average (talents at log time), 21/30/0 115.0% vs 16/35/0 112.9%; the
+			-- 195 level-60 rogues highest on the voidscout.io Forever PvP board carry the two equally (38 / 38) and no
+			-- PvP-only Combat build. This exact set is the 2nd most common Combat build in the top raid fights (67 of 238
+			-- players). Against "Combat (raids)": Vile Poisons 4 + Venom in place of Hack and Slash 4 + Adrenaline Rush.
+			-- Combat row by row first, then Assassination.
+			{ name = "Combat (dungeons + PvP)", build = {
+				{ 105708, 3 },   -- Coup de Grace (Combat row 1)
+				{ 105741, 2 },   -- Efficient Strikes: Sinister Strike -5 Energy
+				{ 105737, 3 },   -- Precision (row 2)
+				{ 105738, 1 },   -- Deflection
+				{ 105732, 2 },   -- Improved Sprint
+				{ 105736, 2 },   -- Endurance (row 3)
+				{ 105759, 2 },   -- Composure
+				{ 105730, 3 },   -- Aggression (row 4)
+				{ 105726, 2 },   -- Weapon Expertise (needs Precision)
+				{ 108100, 1 },   -- Flawless Execution
+				{ 105727, 1 },   -- Hack and Slash (row 5): dagger +1% crit
+				{ 105728, 1 },   -- Blade Flurry
+				{ 113635, 2 },   -- Dual Wield Specialization
+				{ 105740, 5 },   -- Flash of Steel: Shank +15 Energy, 2 s shorter cooldown (row 6)
+				{ 105722, 5 },   -- Malice (Assassination row 1)
+				{ 105721, 3 },   -- Ruthlessness (row 2)
+				{ 105739, 3 },   -- Improved Slice and Dice
+				{ 105716, 2 },   -- Lethality (row 3, needs Malice)
+				{ 105720, 2 },   -- Vigor
+				{ 105714, 4 },   -- Vile Poisons: poisons +16% (row 4)
+				{ 105715, 1 },   -- Cold Blood
+				{ 105712, 1 },   -- Venom (row 5)
+			} },
 		},
 	},
 	-- WoW Forever Hunter (2026-11-17, the user: "he should have a forever hunter rotation, basic
@@ -1719,6 +1749,13 @@ do
 	DEFAULTS["FOREVER_ROGUE"].dungeonWhen = { { spell = "Mutilate", st = loop, aoe = loop } }
 end
 
+-- PvP AoE (the user, 2026-12-14: "why would i not have st and aoe on the pvp button" / "yes add aoe to pvp"): the PvP
+-- rotation with Blade Flurry on its own press after the first, like Dungeon's AoE list (whether it's on the GCD isn't
+-- documented, and on Forever an on-GCD cooldown-fail ends the press). Only while Blade Flurry is known and the PvP
+-- rotation doesn't already cast it (the Combat set; the Sub set's Hemorrhage rotation has none): then the switch's
+-- left-click flips PvP between ST and AoE, sharing Dungeon's ST / AoE pick. ST keeps the cleave off your own Sap / Blind.
+DEFAULTS["FOREVER_ROGUE"].pvpAoe = { spell = "Blade Flurry", after = 1 }
+
 -- WoW Forever Rogue, Subtlety for raids (2026-12-10; the "Subtlety (raids)" talent set, 12/8/31, the build of 92% of the
 -- Subtlety rogues in the top players' raid fights). The rogue's Dungeon rotation whenever Hemorrhage is known and
 -- Mutilate isn't (d.dungeonWhen, after the Mutilate entry): the Subtlety talent sets (raids, battlegrounds, Farming)
@@ -1740,8 +1777,18 @@ end
 -- (tools/cmd/rogue-raid-data -sim): Hemorrhage 14.8, Shank 4.9, Death Mark 3.2, Ghostly Strike 1.8, Rupture 1.6, Slice
 -- and Dice 1.6, Garrote 1.4. Not on key 1: Vanish (94% of theirs go straight into Garrote: key 1 does that from
 -- Stealth), Preparation, Kidney Shot, Expose Armor.
-local SUB_RAID_ORDER = "/castsequence [nostealth] reset=target/combat Hemorrhage, Hemorrhage, Death Mark, Hemorrhage, "
-	.. "Hemorrhage, Rupture, Hemorrhage, Slice and Dice, Hemorrhage, Hemorrhage, Death Mark"
+-- 2026-12-13, a third Hemorrhage before Rupture: the user's UBRS bosses (5 pulls; the Forever log gives the combo points
+-- of every cast as "energy|points") had 5 of 11 Ruptures and 5 of 23 Death Marks at 2-3 points. A finisher reached
+-- 4-5 only when a Shank (2 points with Boot Knife) landed in front of it; two Hemorrhages alone give 2-3. The
+-- Death Mark -> Rupture gap had a Shank in only 6 of 12. Press model (tools/cmd/rogue-raid-data -subcp, fast presses,
+-- the speed that matched his casts): Ruptures at 1-3 points 27% -> 4%, Death Mark 3.6 -> 3.3 a minute (top 3.4),
+-- Slice and Dice still at 1-2 points. A third Hemorrhage before the second Death Mark too (1-3 points 12% -> 3%) cut
+-- Death Mark to 3.0 a minute, below the top players, so only Rupture got one.
+-- No [nostealth] on the order any more (the step would be 259 characters, over 255, and capMacro would drop the
+-- /stopattack [stealth] tail): every step with the order starts with the [stealth] Garrote line, which takes the press
+-- in Stealth (a failed on-GCD cast ends the press), the same as the plain cores after the Cheap Shot line. 247 now.
+local SUB_RAID_ORDER = "/castsequence reset=target/combat Hemorrhage, Hemorrhage, Death Mark, Hemorrhage, "
+	.. "Hemorrhage, Hemorrhage, Rupture, Hemorrhage, Slice and Dice, Hemorrhage, Hemorrhage, Death Mark"
 -- Premeditation in combat (the PvP / Farming rotations keep it to Stealth: their cond)
 local SUB_RAID_PREM = "/cast [harm,nodead]Premeditation"
 -- Garrote with no [stealth]: after Ghostly Strike (or as the opener)
@@ -2128,6 +2175,24 @@ function VS.PvpRotation(d)
 	end
 	return d.pvp
 end
+-- The PvP rotation's AoE version (d.pvpAoe): the PvP rotation with d.pvpAoe.spell on its own step, once that spell is
+-- known and the PvP rotation doesn't cast it already; else nil (no AoE flip in PvP).
+function VS.PvpAoeRotation(d)
+	local pa = d and d.pvpAoe
+	local base = pa and VS.PvpRotation(d)
+	if not (base and #base > 0 and spellbookReady() and knownForMacro(pa.spell)) then return nil end
+	for _, step in ipairs(base) do
+		for _, sp in ipairs(step) do
+			if type(sp) == "string" and sp:find(pa.spell, 1, true) then return nil end
+		end
+	end
+	local out = {}
+	for i, step in ipairs(base) do
+		out[#out + 1] = step
+		if i == (pa.after or 1) then out[#out + 1] = { pa.spell } end
+	end
+	return out
+end
 -- The dungeon (ST / AoE) rotation a talent set brings with it: the first d.dungeonWhen entry whose spell you know (the
 -- rogue's Mutilate set), else nil = the saved ST / AoE lists. Like d.pvpWhen; checked on every rebuild.
 function VS.DungeonRotation(d)
@@ -2413,6 +2478,9 @@ local function LoadSequences(onlyIfChanged)
 	-- for when a spell is known (the rogue's Hemorrhage set), checked each rebuild (SPELLS_CHANGED after a respec).
 	local pvpSeq = not my and d and VS.PvpRotation(d)
 	loadTable("macrosPVP", pvpSeq or {}, "numPVP", lines, noAttack)
+	-- its AoE version (d.pvpAoe: the Combat rogue's Blade Flurry), run in PvP while the switch is on AoE
+	local pvpAoeSeq = not my and d and VS.PvpAoeRotation(d)
+	loadTable("macrosPVPAOE", pvpAoeSeq or {}, "numPVPAOE", lines, noAttack)
 	-- Farming: the rogue's farming activity (d.farm), once its talent set is in (see VS.FarmRotation)
 	local farmSeq = not my and d and VS.FarmRotation(d)
 	loadTable("macrosFARM", farmSeq or {}, "numFARM", lines, noAttack)
@@ -2441,11 +2509,13 @@ local function LoadSequences(onlyIfChanged)
 		farmDefined = (not my and d and d.farm) and true or false,
 		ready = spellbookReady(),
 		oneDungeon = (dalt and dalt.st == dalt.aoe) and true or false,
+		pvpAoe = (pvpAoeSeq and #pvpAoeSeq > 0) and true or false,
 	}
 	btn:SetAttribute("noaoe", VS.acts.oneDungeon)
+	btn:SetAttribute("pvpaoe", VS.acts.pvpAoe)
 	if VS.RefreshSwitch and not (old and old.pvp == VS.acts.pvp and old.farm == VS.acts.farm
 		and old.farmDefined == VS.acts.farmDefined and old.ready == VS.acts.ready
-		and old.oneDungeon == VS.acts.oneDungeon) then
+		and old.oneDungeon == VS.acts.oneDungeon and old.pvpAoe == VS.acts.pvpAoe) then
 		VS.RefreshSwitch()
 	end
 	btn:SetAttribute("step", 1)
@@ -2492,7 +2562,9 @@ whenSecure(function() btn:WrapScript(btn, "OnClick", [[
 	local macros = aoe and macrosAOE or macrosST
 	local n = aoe and numAOE or numST
 	local act = self:GetAttribute("act")
-	if act == "pvp" and numPVP and numPVP > 0 then
+	if act == "pvp" and aoe and numPVPAOE and numPVPAOE > 0 then
+		macros, n = macrosPVPAOE, numPVPAOE
+	elseif act == "pvp" and numPVP and numPVP > 0 then
 		macros, n = macrosPVP, numPVP
 	elseif act == "farm" and numFARM and numFARM > 0 then
 		macros, n = macrosFARM, numFARM
@@ -2525,13 +2597,19 @@ whenSecure(function()
 toggle:RegisterForClicks("AnyUp")
 SecureHandlerSetFrameRef(toggle, "seq", btn)
 SecureHandlerWrapScript(toggle, "OnClick", toggle, [[
-	-- Left-click (and the mode switch key): Single Target <-> AoE, in Dungeon only. PvP and Farming have one rotation
-	-- each; there, and on a right-click, the click opens the activity menu instead (PostClick, out of combat).
+	-- Left-click (and the mode switch key): Single Target <-> AoE, in Dungeon, and in PvP when its rotation has an AoE
+	-- version (the Combat rogue's Blade Flurry, 12-14). Farming has one rotation; there, and on a right-click, the click
+	-- opens the activity menu instead (PostClick, out of combat).
 	if button ~= "LeftButton" then return end
 	local seq = self:GetFrameRef("seq")
 	local act = seq:GetAttribute("act")
-	if act and act ~= "" then return end
-	if seq:GetAttribute("noaoe") then return end   -- a Dungeon rotation with no AoE version (Mutilate)
+	if act == "pvp" then
+		if not seq:GetAttribute("pvpaoe") then return end
+	elseif act and act ~= "" then
+		return
+	elseif seq:GetAttribute("noaoe") then
+		return   -- a Dungeon rotation with no AoE version (Mutilate)
+	end
 	seq:SetAttribute("aoe", not seq:GetAttribute("aoe"))
 ]])
 end)
@@ -2543,6 +2621,9 @@ local function hasActivities()
 	return a and (a.pvp or a.farmDefined) and true or false
 end
 local function modeLabel(aoe, act)
+	if act == "pvp" and VS.acts and VS.acts.pvpAoe then
+		return aoe and "|cffff4040PvP|r: |cffffaa00AoE|r" or "|cffff4040PvP|r: |cff55ff55ST|r"
+	end
 	if act == "pvp" then return "|cffff4040PvP|r" end
 	if act == "farm" then return "|cffffd700Farming|r" end
 	if hasActivities() and VS.acts.oneDungeon then return "|cff55ff55Dungeon|r" end
@@ -2574,6 +2655,9 @@ end
 -- WoW Forever only: the Subtlety raid rotation's own Garrote press fails "must be in Stealth" outside Ghostly Strike's
 -- 7 s (2026-12-10)
 if IS_FOREVER and SPELL_FAILED_ONLY_STEALTHED then ERR_FILTER[SPELL_FAILED_ONLY_STEALTHED] = true end
+-- ...but the Forever client shows it as "Must be in Stealth" (the user's first raid-rotation test, 2026-12-12: 9 of
+-- them on screen; VoidDev's bindProbe logged the UI_ERROR_MESSAGE text), so that text is filtered too
+if IS_FOREVER then ERR_FILTER["Must be in Stealth"] = true end
 local _origAddMessage = UIErrorsFrame.AddMessage
 UIErrorsFrame.AddMessage = function(self, msg, ...)
 	if type(msg) == "string" and ERR_FILTER[msg] then return end
@@ -2851,6 +2935,14 @@ end
 function VS.PvpModeOn() return curAct() == "pvp" end
 -- "dungeon" | "pvp" | "farm"
 function VS.Activity() local a = curAct(); return a == "" and "dungeon" or a end
+-- whether a left-click flips Single Target / AoE right now: Dungeon (unless its rotation has no AoE version), PvP when
+-- its rotation has one (d.pvpAoe, 12-14); never Farming. The secure switch checks the same on the key's attributes.
+function VS.CanFlipAoe()
+	local a, acts = curAct(), VS.acts or {}
+	if a == "pvp" then return acts.pvpAoe and true or false end
+	if a ~= "" then return false end
+	return not acts.oneDungeon
+end
 -- tell the watchers (VoidBars' setup swap): fn(pvp, activity); each in its own pcall so one can't break the switch
 function VS.FireModeChange()
 	local pvp, act = VS.PvpModeOn(), VS.Activity()
@@ -2979,7 +3071,7 @@ toggle:HookScript("PostClick", function(self, button)
 	-- happened to rest on the switch, Sol 12-06)
 	local byMouse = self.vsMouse
 	self.vsMouse = nil
-	local noFlip = curAct() ~= "" or (VS.acts and VS.acts.oneDungeon)   -- nothing for a left-click to flip
+	local noFlip = not VS.CanFlipAoe()   -- nothing for a left-click to flip
 	if button == "RightButton" or (button == "LeftButton" and noFlip and byMouse and self:IsMouseOver()) then
 		OpenActivityMenu(self)
 	end
@@ -3006,7 +3098,7 @@ toggle:SetScript("OnEnter", function(self)
 	GameTooltip:SetOwner(self, "ANCHOR_TOP")
 	GameTooltip:SetText("|cffcc66ffVoidSequencer|r", 1, 1, 1)
 	local acts = hasActivities()
-	if acts and (curAct() ~= "" or VS.acts.oneDungeon) then
+	if acts and not VS.CanFlipAoe() then
 		GameTooltip:AddLine("Key 1 runs your " .. ACT_LABEL[curAct()] .. " rotation.", 0.85, 0.85, 0.85, true)
 		if curAct() == "" then
 			GameTooltip:AddLine("Your talent set's dungeon rotation has no AoE version: key 1 is the same on packs.", 0.7, 0.7, 0.7, true)
@@ -4216,7 +4308,10 @@ local function rotationNames()
 		end
 	end
 	if pvpOn and not mine() then
-		for _, step in ipairs((d and VS.PvpRotation(d)) or {}) do
+		-- and its AoE version's (Blade Flurry, 12-14): key 1 casts it in PvP AoE, as in Dungeon's AoE
+		local steps = {}
+		for _, s in ipairs((d and VS.PvpAoeRotation(d)) or (d and VS.PvpRotation(d)) or {}) do steps[#steps + 1] = s end
+		for _, step in ipairs(steps) do
 			for _, sp in ipairs(step) do
 				if type(sp) == "string" and sp ~= "" then
 					local s = sp:gsub("^%[n?o?dagger%]", "")
@@ -4780,15 +4875,30 @@ local function ClearKey1AfterSwap()
 	end
 	ClearPushedKey1()
 end
+-- New talents learned (WoW Forever, 2026-12-12: the user unlearned at the trainer, applied "Subtlety (raids)", and
+-- Premeditation sat on key 1 with no push caught above). Any change to the spells you know checks the key-1 slots
+-- again, once, a moment later (one timer however many events fire).
+local spellsCheck = false
+local function ClearKey1AfterSpells()
+	spellsCheck = false
+	ClearKey1AfterSwap()
+end
 local pushWatch = CreateFrame("Frame")
 pushWatch:RegisterEvent("SPELL_PUSHED_TO_ACTIONBAR")
 pushWatch:RegisterEvent("PLAYER_REGEN_ENABLED")
 pushWatch:RegisterEvent("ACTIVE_TALENT_GROUP_CHANGED")
+pushWatch:RegisterEvent("SPELLS_CHANGED")
+pushWatch:RegisterEvent("TRAIT_CONFIG_UPDATED")
 pushWatch:SetScript("OnEvent", function(_, event, spellID, slot)
 	if event == "SPELL_PUSHED_TO_ACTIONBAR" then
 		if not (KEY1_SLOTS[slot] and OwnsKey1()) then return end
 		pushed[slot] = spellID
 		C_Timer.After(0.5, ClearPushedKey1)   -- let the game finish placing it first
+	elseif event == "SPELLS_CHANGED" or event == "TRAIT_CONFIG_UPDATED" then
+		if not spellsCheck then
+			spellsCheck = true
+			C_Timer.After(2, ClearKey1AfterSpells)
+		end
 	elseif event == "ACTIVE_TALENT_GROUP_CHANGED" then
 		C_Timer.After(1.5, ClearKey1AfterSwap)   -- the spec's own bars come in after the switch
 		C_Timer.After(4, ClearKey1AfterSwap)
