@@ -1,6 +1,6 @@
 # VoidSequencer - One Button Rotation Helper
 
-**Works on:** WoW Midnight · WoW Forever (Rogue, Warrior, Paladin and Hunter so far)
+**Works on:** WoW Midnight · WoW Forever (Rogue, Warrior, Paladin, Hunter, Mage, Shaman and Druid so far)
 
 **One key, your whole rotation: built from what the best players actually press.**
 
@@ -49,6 +49,8 @@ Don't like the suggested rotation? Make your own, completely. Every button has a
 - **Dungeon follows your talents** — built from the top players' raid fights. With Mutilate learned: Mutilate, then Slice and Dice or Eviscerate, with Shank and Cold Blood on cooldown. With Hemorrhage learned: Hemorrhage, then Death Mark, Rupture or Slice and Dice, with Shank, Ghostly Strike into Garrote, and Premeditation. Any press from Stealth opens. Without either, your Sinister Strike or Backstab rotation runs.
 - **PvP** — key 1 opens from Stealth with Premeditation and Cheap Shot, builds with Hemorrhage, keeps Ghostly Strike and Shank going, and finishes with Eviscerate, with Cold Blood and Blood Fury used on cooldown. Your sword set keeps its own PvP rotation.
 - **Farming** — for stealth gold runs (pickpocketing, then a boss): every press opens from Stealth with Premeditation and Garrote, then Hemorrhage with Expose Armor, Slice and Dice and Death Mark as the finishers. Pick Pocket and Sap stay on your own keys. It shows up once your talent set has Hemorrhage. With VoidBars, you can pick it from your other talents too: the switch activates your Farming talents first.
+- **Raid** (with VoidBars) — a fourth choice on the switch: key 1 runs the Dungeon rotation of the talents you're on, and VoidBars puts on your Raid keys, gear and talents.
+- **Solo on Combat** — when you're not in a group, Cheap Shot opens every fight from Stealth and Kidney Shot follows it, so a tough mob stays locked down. In a group, Ambush opens from behind as before. Entering Stealth always puts key 1 back on the opener.
 - **Talent builds for each** — "Mutilate daggers (dungeons + raids)", "Subtlety (raids)", "Combat (raids)", "Subtlety daggers (battlegrounds)" (plus a survival version) and "Farming" in the build list. With dual specs, pick a build while the talent set you want it on is active.
 - **Made for how WoW Forever casts** — on WoW Forever a key press stops at the first spell that can't go off, so every cooldown gets its own press and a dodged or parried strike never leaves the key stuck.
 - **With VoidBars** — each of the three keeps its own keys 2-7, Shift 1-7 and gear, and they swap with the switch.
@@ -60,6 +62,13 @@ Don't like the suggested rotation? Make your own, completely. Every button has a
 - **Talent builds** — "Fury (dual wield)" and "Protection (tank)", the most common full builds of level-60 warriors on WoW Forever (the tank build takes Improved Thunder Clap).
 - Charge, Taunt, Death Wish, Concussion Blow, Demoralizing Shout (keep it up on packs and bosses), your other shouts and your big defensives stay on your own keys.
 - Something feels off? Come tell us on Discord and we'll tune it with you.
+
+### WoW Forever: Mage, Shaman and Druid (new, tell us how they play)
+Built the same way as the warrior: from what the mages, shamans and druids in our own WoW Forever combat logs press, and from the top level-60 players' runs. Each one works from level 1: spells you don't have yet are left out until you learn them.
+- **Mage, Frost** — Frostbolt, with Fire Blast and Ice Barrier on their own presses; AoE uses Arcane Explosion and Cone of Cold. **Farming** (from level 20): put your mouse on the pack and key 1 drops Blizzard there. Frost Nova stays on your own key: when to freeze them is your call. **Arcane** picks itself once you have Arcane Wrath.
+- **Shaman, Enhancement** — Stormstrike first, Earth Shock as the main Shock, Flame Shock once on each new target, and Searing Totem on the first press of every fight and on each new target; AoE adds Fire Nova. Lightning Bolt on a Maelstrom Weapon proc, heals and your other totems stay on your own keys.
+- **Druid, Feral, in every form** — caster form: Moonfire once per target, then Wrath. Cat Form: Faerie Fire once per target, then Rake, Claws, Rip and Ferocious Bite; in Prowl, Pounce opens. Bear Form: Maul, Swipe and Demoralizing Roar. Shred and Ravage (they need you behind) stay on your own keys.
+- **Talent builds** — "Frost (leveling + AoE farming)" and "Arcane/Fire (dungeons + raids at 60)"; "Enhancement (leveling + dungeons)" and "Restoration (healer)" for shamans; "Feral (leveling + stealth runs)" and "Restoration (healer)" for druids. Each is the most common full build of its kind among level-60 players on WoW Forever.
 
 ### Your Key, Your Call
 - **Enable toggle** — switch it off and key 1 goes back to whatever you had bound there.
@@ -104,7 +113,7 @@ Yes. VoidSequencer is a one-button macro: a secure button whose macro is rebuilt
 
 ## Compatibility
 - **WoW Midnight** 12.1.5 (Season 2): every spec
-- **WoW Forever**: Rogue, Warrior, Paladin and Hunter rotations so far; on other classes build your own
+- **WoW Forever**: Rogue, Warrior, Paladin, Hunter, Mage, Shaman and Druid rotations so far; on other classes build your own
 - Works on its own; no other addon needed.
 
 ---

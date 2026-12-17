@@ -194,6 +194,15 @@ local FOREVER_ROGUE_OPEN = "/castsequence reset=target/combat Sinister Strike, S
 -- order can wait on a finisher at 0 points while every other step is [nostealth]). PvP mode keeps plain Cheap Shot.
 local FOREVER_ROGUE_STEALTH = "/cast [stealth,nogroup]Cheap Shot;[stealth]Sinister Strike"
 local FOREVER_ROGUE_CORE = FOREVER_ROGUE_OPEN:gsub("^/castsequence ", "/castsequence [nostealth] ")
+-- Solo (rev 13, the user 2026-12-16, 53 elite ogres outside Dire Maul for a Warbead quest: "if i am solo, i need cheap shot
+-- to be opener ... locked up as much as possible without me having to think about it"). Measured in his log: Cheap Shot
+-- gives 2 combo points and stuns ~4 s; Kidney Shot (20 s cooldown, DB2 SpellCooldowns) stunned 4 s. So the order is one
+-- Sinister Strike (3 points), then Kidney Shot, which lands as Cheap Shot runs out; after that Slice and Dice and
+-- Eviscerate as before. Each time the order comes round to Kidney Shot early, it waits there (a castsequence moves on
+-- only when the spell casts) while the plain strike presses build points, so it goes out the moment its cooldown ends,
+-- with more points (a longer stun). Never in a group: bosses are immune to stuns, and the tank holds the mob.
+local FOREVER_ROGUE_SOLO = "/castsequence [nostealth] reset=target/combat Sinister Strike, Kidney Shot, Sinister Strike, "
+	.. "Sinister Strike, Slice and Dice, Sinister Strike, Sinister Strike, Eviscerate"
 -- Dagger main hand (rev 6, 2026-11-07): Backstab x3 -> Eviscerate. Trash died before the
 -- sword order reached its 6th cast, so no Eviscerate at all in a dungeon (combat log);
 -- Slice and Dice is out, Eviscerate comes on the 4th strike. A Backstab from in front fails
@@ -205,9 +214,6 @@ local FOREVER_ROGUE_CORE = FOREVER_ROGUE_OPEN:gsub("^/castsequence ", "/castsequ
 -- at 3-5 combo points, so the dagger order mirrors the sword one with Backstab in Sinister
 -- Strike's place. The in-front line resets on target only (shorter: the fight step has to
 -- stay under 255 characters with both orders in it).
-local DAGGER_OPEN = "/castsequence reset=target/combat Backstab, Backstab, Slice and Dice, Backstab, Backstab, Eviscerate"
-local DAGGER_CORE = "/castsequence [nostealth] reset=target/combat Backstab, Backstab, Slice and Dice, Backstab, Backstab, Eviscerate"
-local DAGGER_FRONT = "/castsequence [nostealth] reset=target Sinister Strike, Sinister Strike, Eviscerate"
 -- Assassination / Subtlety cores (see their rev 1 notes). Keep each macro under 255 chars.
 local ASSA_CORE = "/castsequence reset=combat Garrote, Mutilate, Mutilate, Rupture, Mutilate, Mutilate, Envenom, "
 	.. "Mutilate, Mutilate, Envenom, Mutilate, Mutilate, Envenom"
@@ -339,6 +345,175 @@ local WARRIOR_PROT_BUILD = { name = "Protection (tank)", build = {
 	{ 105937, 5 },   -- Unbridled Wrath (Fury row 2)
 	{ 105931, 5 },   -- Enrage (Fury row 3)
 	{ 105957, 4 },   -- Deflection (Arms row 1)
+} }
+
+-- WoW Forever Mage (2026-12-15, the user's new Troll mage: "i will level and i will gold farm"). MEASURED: talent tree 1112
+-- (static-forever-us, read from Blizzard's API); the level-60 builds of the mages in the top players' logged fights
+-- (validation data, ~5,000 mages); the casts of the 2,243 mages in our own WoW Forever combat logs (tools/cmd/warrior-data
+-- with CLASS=MAGE, levels read from the log, talents from the profile API).
+-- Frost for leveling and AoE farming: the Frost AoE build those logs show (7/0/44: Improved Blizzard 3, Permafrost 3,
+-- Frostbite 3, Arctic Reach 2, Shatter, Improved Cone of Cold, Winter's Chill, Ice Barrier; 15 mages in level-60 dungeon
+-- runs, the rest of the Frost mages there run 18/0/33 without the Blizzard talents). Live tooltips that shape it:
+-- Improved Blizzard adds a 40% Chill to Blizzard, Frostbite gives every Chill a 15% chance to Freeze for 5 s, Shatter
+-- +50% crit on Frozen targets, Ice Barrier absorbs AND "you do not lose casting time when you take damage" plus +15-20%
+-- Frost damage for 1 min. BUY ORDER for a leveler: Improved Frostbolt first (levels 10-14), then the Blizzard talents
+-- right after Blizzard comes at level 20 (Improved Blizzard at 21-23), Ice Barrier as early as its row allows (level 42),
+-- the single-target talents (Ice Lance, Fingers of Frost, Winter's Chill) and Precision after, Arcane last.
+local MAGE_FROST_BUILD = { name = "Frost (leveling + AoE farming)", build = {
+	{ 105779, 5 },   -- Improved Frostbolt: -0.5 s cast (Frost row 1)
+	{ 105774, 3 },   -- Frostbite: Chills Freeze 15% (row 2)
+	{ 105776, 3 },   -- Permafrost: Chills last 33% longer, -10% more speed (row 2)
+	{ 105771, 3 },   -- Improved Blizzard: Blizzard Chills (row 3)
+	{ 105772, 3 },   -- Frost Channeling: -15% mana on Frost spells (row 3)
+	{ 105777, 5 },   -- Ice Shards: +100% Frost crit damage bonus (row 2)
+	{ 105770, 2 },   -- Arctic Reach: Frost Nova / Cone of Cold radius, Blizzard range +20% (row 4)
+	{ 105768, 3 },   -- Shatter: +50% crit on Frozen targets (row 4)
+	{ 105769, 1 },   -- Ice Block (row 4)
+	{ 105766, 1 },   -- Cold Snap (row 5; Ice Barrier needs it)
+	{ 105765, 3 },   -- Improved Cone of Cold: +35% (row 5)
+	{ 105762, 1 },   -- Ice Barrier (row 7)
+	{ 105767, 1 },   -- Ice Lance (row 3; Fingers of Frost needs it)
+	{ 105764, 2 },   -- Fingers of Frost (row 5)
+	{ 105763, 5 },   -- Winter's Chill (row 6)
+	{ 105778, 3 },   -- Precision: +6% spell hit (row 1)
+	{ 105815, 2 },   -- Wand Specialization (Arcane row 1)
+	{ 105802, 3 },   -- Arcane Resilience (Arcane row 1)
+	{ 105812, 2 },   -- Arcane Subtlety (Arcane row 2)
+} }
+-- Arcane/Fire for dungeons and raids at 60: THE build of the logged level-60 mages (32/16/3: 947 mages in raid fights,
+-- 570 in dungeon runs; the next one, Fire 16/32/3, 135 / 67).
+local MAGE_ARCANE_BUILD = { name = "Arcane/Fire (dungeons + raids at 60)", build = {
+	{ 105813, 5 },   -- Improved Channeling (Arcane row 1)
+	{ 105810, 5 },   -- Arcane Concentration: Clearcasting (row 2)
+	{ 105809, 2 },   -- Missile Barrage (row 2)
+	{ 105812, 2 },   -- Arcane Subtlety (row 2)
+	{ 105806, 1 },   -- Arcane Blast (row 3)
+	{ 105807, 3 },   -- Arcane Impact (row 3)
+	{ 113627, 1 },   -- Arcane Wrath (row 4)
+	{ 105803, 3 },   -- Arcane Meditation (row 4)
+	{ 105801, 1 },   -- Presence of Mind (row 5)
+	{ 105800, 5 },   -- Arcane Mind (row 5)
+	{ 105799, 3 },   -- Arcane Instability (row 6)
+	{ 105798, 1 },   -- Arcane Power (row 7)
+	{ 105796, 5 },   -- Incineration (Fire row 1)
+	{ 105795, 2 },   -- Accelerant (Fire row 1)
+	{ 105794, 5 },   -- Ignite (Fire row 2)
+	{ 105790, 1 },   -- Pyroblast (Fire row 3)
+	{ 105797, 2 },   -- Improved Fire Blast (Fire row 3)
+	{ 105786, 1 },   -- Heating Up (Fire row 4)
+	{ 105778, 3 },   -- Precision (Frost row 1)
+} }
+
+-- WoW Forever Shaman (2026-12-17, the user's dual-box shaman on the laptop: levels with the paladin / mage, partners Vede
+-- later). MEASURED: talent tree 1082 (static-forever-us; Elemental Combat 375 = cols 1-4, Enhancement 373 = cols 7-10,
+-- Restoration 374 = cols 14-17); the level-60 builds of the shamans in the top players' logged fights (validation data:
+-- Enhancement 835 players on ONE build, the next 334; Restoration 1,009, the next 431); the casts of the 1,310 shamans
+-- in our own WoW Forever combat logs (tools/cmd/warrior-data with CLASS=SHAMAN; 845 Enhancement, 617 of them at 60).
+-- Enhancement 34/17: Thundering Strikes, Mental Dexterity (attack power = 100% of Intellect, opens Flurry), Elemental
+-- Weapons, Shamanistic Focus (-45% Shock mana), Stormstrike, Flurry, Improved Stormstrike, Mental Quickness, Spirit
+-- Weapons, Maelstrom Weapon, Rage of the Farseer; Elemental for Concussion, Reverberation (Shocks -1 s each; the Shocks
+-- share one 6 s cooldown, SpellCategories 19), Call of Flame, Elemental Focus, Elemental Devastation, Trial by Fire
+-- (Fire Nova -4 s). BUY ORDER for a leveler: the rows as early as they open, Stormstrike at talent point 16 (level 25).
+local SHAMAN_ENH_BUILD = { name = "Enhancement (leveling + dungeons)", build = {
+	{ 104753, 5 },   -- Thundering Strikes: +5% crit (Enhancement row 1)
+	{ 104755, 3 },   -- Mental Dexterity: attack power from Intellect (row 2; Flurry needs it)
+	{ 104756, 2 },   -- Ancestral Knowledge 2: opens row 3
+	{ 104750, 3 },   -- Elemental Weapons (row 3)
+	{ 104749, 1 },   -- Shamanistic Focus: -45% Shock mana (row 3)
+	{ 104756, 3 },   -- Ancestral Knowledge 3: opens row 4
+	{ 104743, 1 },   -- Stormstrike (row 4)
+	{ 104747, 5 },   -- Flurry (row 4)
+	{ 104742, 2 },   -- Improved Stormstrike (row 5)
+	{ 104744, 2 },   -- Mental Quickness (row 5; Rage of the Farseer needs it)
+	{ 104745, 1 },   -- Spirit Weapons (row 5)
+	{ 104741, 5 },   -- Maelstrom Weapon (row 6)
+	{ 104740, 1 },   -- Rage of the Farseer (row 7)
+	{ 104752, 2 },   -- Improved Ghost Wolf (row 4)
+	{ 104772, 5 },   -- Concussion (Elemental row 1)
+	{ 104767, 3 },   -- Reverberation: Shocks -1 s each (row 2)
+	{ 104770, 3 },   -- Call of Flame (row 2)
+	{ 104768, 1 },   -- Elemental Focus (row 3)
+	{ 104769, 3 },   -- Elemental Devastation (row 2)
+	{ 104764, 2 },   -- Trial by Fire: Fire Nova -4 s (row 4)
+} }
+-- Restoration 0/10/41 (Enhancement 10, Restoration 41): THE healer build of the logged level-60 shamans.
+local SHAMAN_RESTO_BUILD = { name = "Restoration (healer)", build = {
+	{ 104739, 5 },   -- Improved Healing Wave (Restoration row 1)
+	{ 104734, 3 },   -- Mindfulness: 50% mana regen while casting (row 2)
+	{ 104729, 2 },   -- Tidal Focus 2: opens row 3
+	{ 104733, 3 },   -- Healing Focus (row 3)
+	{ 104732, 1 },   -- Water Shield (row 3)
+	{ 104729, 3 },   -- Tidal Focus 3: opens row 4
+	{ 104738, 5 },   -- Tidal Mastery (row 4)
+	{ 104727, 3 },   -- Healing Way (row 5; Riptide needs it)
+	{ 104726, 1 },   -- Nature's Swiftness (row 5)
+	{ 104730, 1 },   -- Restorative Totems 1: opens row 6
+	{ 104725, 5 },   -- Purification (row 6)
+	{ 104724, 1 },   -- Riptide (row 7)
+	{ 104728, 1 },   -- Mana Tide Totem (row 4)
+	{ 104730, 5 },   -- Restorative Totems (row 4)
+	{ 104731, 3 },   -- Ancestral Healing (row 3)
+	{ 104729, 5 },   -- Tidal Focus (row 1)
+	{ 104753, 5 },   -- Thundering Strikes (Enhancement row 1)
+	{ 104756, 5 },   -- Ancestral Knowledge (Enhancement row 1)
+} }
+
+-- WoW Forever Druid (2026-12-17, the user's dual-box druid, a Windshaper Skyborne on the laptop: "druid and rogue for
+-- stealth stuff, druid and paly for harder stuff and druid and mage for aoe stuff"). MEASURED: talent tree 1089
+-- (static-forever-us; Balance 574 = cols 1-4, Feral 134 = cols 7-10, Restoration 573 = cols 14-17); the level-60
+-- builds of the druids in the top players' logged fights (validation data: Feral 376 players on ONE build, the next
+-- 264 differs by one point; Restoration 733, the next 168); the casts of the druids in our own WoW Forever combat logs
+-- (tools/cmd/warrior-data with CLASS=DRUID).
+-- Feral 9/32/10: Ferocity, Furor, Feral Swiftness (+30% Cat speed), Savage Fury, Shredding Attacks, Predatory Strikes,
+-- Sharpened Claws, Leader of the Pack, Natural Instinct, Blood Frenzy, Rend and Tear, Predatory Discipline, Feral
+-- Charge, Shifting Power (mana -> 40 Energy, 8 s); Heart of the Wild and Naturalist (+10% all damage) in Restoration;
+-- Genesis, Nature's Majesty, Nature's Reach in Balance. BUY ORDER for a leveler: Feral rows as they open (Feral
+-- Swiftness early), the Restoration / Balance points last.
+local DRUID_FERAL_BUILD = { name = "Feral (leveling + stealth runs)", build = {
+	{ 104938, 5 },   -- Ferocity: -5 Energy / Rage on Claw, Rake, Maul, Swipe, Primal Bite (Feral row 1)
+	{ 104943, 2 },   -- Feral Swiftness: +30% Cat speed, +4% dodge (row 2)
+	{ 104939, 3 },   -- Furor: Energy / Rage when you shift (row 1)
+	{ 104948, 2 },   -- Savage Fury: +10% Claw, Rake, Shred, Maul, Swipe (row 3)
+	{ 104945, 3 },   -- Shredding Attacks: Shred -18 Energy (row 3)
+	{ 104952, 3 },   -- Predatory Strikes: attack power in forms (row 4; Rend and Tear needs it)
+	{ 104946, 2 },   -- Sharpened Claws: +6% crit in forms (row 3; Blood Frenzy needs it)
+	{ 104955, 1 },   -- Leader of the Pack (row 5)
+	{ 104950, 2 },   -- Natural Instinct (row 5)
+	{ 104947, 2 },   -- Blood Frenzy (row 4)
+	{ 104953, 4 },   -- Rend and Tear: +15% melee on Bleeding targets (row 6)
+	{ 104951, 1 },   -- Predatory Discipline (row 4; Shifting Power needs it)
+	{ 104944, 1 },   -- Feral Charge (row 3)
+	{ 113563, 1 },   -- Shifting Power (row 7)
+	{ 104958, 5 },   -- Heart of the Wild (Restoration row 1)
+	{ 104922, 5 },   -- Naturalist: +10% all damage (Restoration row 2)
+	{ 104924, 5 },   -- Genesis (Balance row 1)
+	{ 104927, 2 },   -- Nature's Majesty: +4% crit (Balance row 2)
+	{ 104929, 2 },   -- Nature's Reach (Balance row 2)
+} }
+-- The Forever Feral cat order (FOREVER_DRUID): Rake, three Claws, Rip, three Claws, Ferocious Bite. Moves on only when
+-- the spell casts; a new target or fight starts it over; spells not learned yet (Rake / Ferocious Bite before 24) are
+-- trimmed out of it.
+local DRUID_CAT_ORDER = "/castsequence reset=target/combat Rake, Claw, Claw, Claw, Rip, Claw, Claw, Claw, Ferocious Bite"
+-- Restoration 18/0/33: THE healer build of the logged level-60 druids (Wild Growth at talent point 33, level 42).
+local DRUID_RESTO_BUILD = { name = "Restoration (healer)", build = {
+	{ 104958, 5 },   -- Heart of the Wild (Restoration row 1)
+	{ 104922, 5 },   -- Naturalist (row 2; Nature's Swiftness needs it)
+	{ 104920, 3 },   -- Reflection: 50% mana regen while casting (row 2)
+	{ 104916, 5 },   -- Gift of Nature: +10% healing (row 3)
+	{ 104918, 1 },   -- Bloom (row 3)
+	{ 104914, 3 },   -- Improved Rejuvenation (row 4; Improved Regrowth needs it)
+	{ 104912, 1 },   -- Swiftmend (row 4)
+	{ 104921, 1 },   -- Nature's Swiftness (row 5)
+	{ 104911, 3 },   -- Living Spirit (row 5; Wild Growth needs it)
+	{ 104913, 5 },   -- Improved Regrowth (row 6)
+	{ 104910, 1 },   -- Wild Growth (row 7)
+	{ 104924, 5 },   -- Genesis (Balance row 1)
+	{ 104923, 5 },   -- Starlight Wrath (Balance row 1)
+	{ 104927, 2 },   -- Nature's Majesty (Balance row 2; Nature's Splendor needs it)
+	{ 104925, 2 },   -- Moonglow (Balance row 2)
+	{ 104929, 2 },   -- Nature's Reach (Balance row 2)
+	{ 104928, 1 },   -- Nature's Splendor: longer Moonfire / Rejuvenation / Regrowth (Balance row 3)
+	{ 104930, 1 },   -- Insect Swarm (Balance row 4)
 } }
 
 local DEFAULTS = {
@@ -534,7 +709,49 @@ local DEFAULTS = {
 		-- rev 9: that step for swords too (the same stall, measured on a boss, see st).
 		-- rev 10 (2026-11-21): sword order Eviscerate first, Slice and Dice second; in a group the Stealth press opens with Sinister Strike (see
 		-- FOREVER_ROGUE_OPEN and FOREVER_ROGUE_STEALTH).
-		rev = 10,
+		-- rev 11 (2026-12-14, Scholomance on the Combat set with daggers: 0 Eviscerates in 49 min). The dagger lines
+		-- ran a Backstab order and a Sinister Strike order in ONE press; a castsequence moves on only when its spell
+		-- casts, and Backstab failed 471x on energy and 107x from the front, so the in-front order reached Eviscerate at
+		-- the press where the Backstab line had just taken the global cooldown: Eviscerate failed "Not yet recovered"
+		-- all 19 times and the next target reset it. Now (the user: "backstab when behind, ss otherwise"): daggers and
+		-- swords share the Sinister Strike order (Eviscerate first in its press, nothing ahead of it), and Backstab
+		-- is its own press: from behind it lands, in front that press does nothing and the next one carries on.
+		-- rev 12 (2026-12-14, the user: "im not going to rem that" about Cold Blood, 3 casts in two Scholomance runs): Cold
+		-- Blood leads the Backstab press, on cooldown. Live tooltip: the next Sinister Strike, Backstab, Ambush, Eviscerate or
+		-- Mutilate crits. A macro can't see combo points, so it can't wait for a 5-point Eviscerate; on the Backstab press it
+		-- makes that Backstab crit from behind, and in front (Backstab fails) it rides to the next strike. Off the GCD on
+		-- Forever (rev 3 of the Sub rotation: its cooldown-fail doesn't end the press), so the Backstab line still runs.
+		-- rev 13 (2026-12-16, the user's Dire Maul quest: "combat doesnt seem to be opening on cheap shot"). Two holes in the
+		-- Stealth opener, both in that log: (1) only press 1 opened, and the press counter carried over from the last
+		-- fight, so the first press in Stealth often hit the Cold Blood / Backstab press (nothing cast, or Cold Blood
+		-- wasted) and the opener was lost when the mob turned; (2) from the FRONT, Ambush fails "must be behind" and on
+		-- Forever that ends the press, so the Cheap Shot line after it never ran (12-14: 17 such Ambushes, 1 Cheap Shot).
+		-- Now entering Stealth puts key 1 back on press 1 (stealthReset, read by the click snippet), and press 2 is the
+		-- Stealth line + Shank: from behind press 1 Ambushes; in front press 1 fails and press 2 Sinister Strikes (in a
+		-- group; solo runs d.solo below, Cheap Shot on every press). Shank moved up from press 4 for it (the Riposte press
+		-- has no room: 270 of 255).
+		-- Solo (no group): VS.SoloRotation picks d.solo instead (Combat only: a talent set with its own dungeon rotation,
+		-- Mutilate or Subtlety, keeps it). Cheap Shot on EVERY press, so a press out of range in Stealth can't move key 1
+		-- past the opener; no Ambush (the user: Cheap Shot opens solo). Rebuilt when you join or leave a group.
+		rev = 13,
+		stealthReset = true,
+		solo = {
+			st = {
+				{ "Cheap Shot", FOREVER_ROGUE_SOLO },
+				{ "Cheap Shot", "Riposte", "Shank" },
+				{ "Cheap Shot", FOREVER_ROGUE_SOLO },
+				{ "Cheap Shot", "Cold Blood", "Backstab" },
+				{ "Cheap Shot", "Sinister Strike" },
+			},
+			aoe = {
+				{ "Cheap Shot", FOREVER_ROGUE_SOLO },
+				{ "Cheap Shot", "Blade Flurry" },
+				{ "Cheap Shot", FOREVER_ROGUE_SOLO },
+				{ "Cheap Shot", "Riposte", "Shank" },
+				{ "Cheap Shot", "Cold Blood", "Backstab" },
+				{ "Cheap Shot", "Sinister Strike" },
+			},
+		},
 		mods = {},
 		-- Cheap Shot stays plain [stealth] here (PvP mode's opener); the PvE steps use FOREVER_ROGUE_STEALTH (rev 10).
 		cond = { ["Cheap Shot"] = "[stealth]", ["Sinister Strike"] = "[nostealth]", ["Blade Flurry"] = "[nostealth]",
@@ -564,16 +781,18 @@ local DEFAULTS = {
 		-- sat there: Old Serra'kis, 110 "requires combo points" in 54 s, 7 casts. 262 such
 		-- failed presses in the run. Shank gives no combo point. So the plain step is for both.
 		st = {
-			{ "Ambush", FOREVER_ROGUE_STEALTH, "[nodagger]" .. FOREVER_ROGUE_OPEN, "[dagger]" .. DAGGER_OPEN },
-			{ "Riposte", "[nodagger]" .. FOREVER_ROGUE_CORE, "[dagger]" .. DAGGER_CORE, "[dagger]" .. DAGGER_FRONT },
-			{ "Shank" },
+			{ "Ambush", FOREVER_ROGUE_STEALTH, FOREVER_ROGUE_OPEN },
+			{ FOREVER_ROGUE_STEALTH, "Shank" },
+			{ "Riposte", FOREVER_ROGUE_CORE },
+			{ "Cold Blood", "Backstab" },
 			{ "Sinister Strike" },
 		},
 		aoe = {
-			{ "Ambush", FOREVER_ROGUE_STEALTH, "[nodagger]" .. FOREVER_ROGUE_OPEN, "[dagger]" .. DAGGER_OPEN },
-			{ "Blade Flurry" },
-			{ "Ambush", FOREVER_ROGUE_STEALTH, "[nodagger]" .. FOREVER_ROGUE_OPEN, "[dagger]" .. DAGGER_OPEN },
-			{ "Riposte", "[nodagger]" .. FOREVER_ROGUE_CORE, "[dagger]" .. DAGGER_CORE, "[dagger]" .. DAGGER_FRONT },
+			{ "Ambush", FOREVER_ROGUE_STEALTH, FOREVER_ROGUE_OPEN },
+			{ FOREVER_ROGUE_STEALTH, "Blade Flurry" },
+			{ "Ambush", FOREVER_ROGUE_STEALTH, FOREVER_ROGUE_OPEN },
+			{ "Riposte", FOREVER_ROGUE_CORE },
+			{ "Cold Blood", "Backstab" },
 			{ "Shank" },
 			{ "Sinister Strike" },
 		},
@@ -905,6 +1124,177 @@ local DEFAULTS = {
 			{ "Mongoose Bite", "Raptor Strike", "/castsequence reset=target Serpent Sting, null", "Multi-Shot", "Arcane Shot" },
 			{ "Mongoose Bite", "Raptor Strike", "Multi-Shot", "Arcane Shot" },
 		},
+	},
+	-- WoW Forever Mage, Frost (2026-12-15; builds and sources at MAGE_FROST_BUILD). One rotation from level 1: spells
+	-- not learned yet are trimmed, and the line after a known on-GCD spell only runs while that spell isn't learned (on
+	-- WoW Forever a failed on-GCD cast ends the press), so Fireball stands in for Frostbolt (level 4), Fire Blast (6) and
+	-- Ice Barrier (talent, ~42). channelGuard: every line is [nochanneling], so mashing key 1 never cuts a Blizzard,
+	-- Arcane Missiles or Evocation short (and the step index holds while you channel).
+	-- MEASURED in our logs (open world, under level 40, per active minute; 135 mages): single mobs Frostbolt 10.0, Fire
+	-- Blast 1.7, Frost Nova 1.2 (kiting, your key), Cone of Cold 0.8, wand 2.9 (low mana, your key); packs (20 mages):
+	-- Arcane Explosion is the #1 AoE (60% of them, ~3.4/min), Frost Nova 75% of them, Cone of Cold 60%; level 50-59
+	-- packs add Blizzard ~1.9-2.8 and Ice Barrier on cooldown (1.2/min, every ~24 s).
+	-- AoE = stand in the pack: Arcane Explosion, Cone of Cold (on its own press). Blizzard is the Farming activity's key 1
+	-- (at your mouse cursor), and your own key in Dungeon.
+	-- Not on key 1: Frost Nova (the user, 12-15: "it should be manual": when to freeze them is your call), Blink, Counterspell, Polymorph, Evocation, Cold Snap, Ice Block, Mana Shield, Ice Lance (only worth
+	-- it on a Frozen target: a macro can't see that), the wand, buffs, conjures.
+	["FOREVER_MAGE"] = {
+		label = "Mage: Frost (WoW Forever)",
+		rev = 2,   -- 2 (12-15): Frost Nova off key 1 (manual)
+		mods = {},
+		channelGuard = true,
+		cond = { ["Blizzard"] = "[@cursor]" },
+		-- Fire Blast on one press in six (Sol 12-15: two in six came back before its 8 s cooldown, an empty press each; the
+		-- logged levelers cast it ~1.7 a minute)
+		st = {
+			{ "Ice Barrier", "Frostbolt", "Fireball" },
+			{ "Frostbolt", "Fireball" },
+			{ "Frostbolt", "Fireball" },
+			{ "Fire Blast", "Fireball" },
+			{ "Frostbolt", "Fireball" },
+			{ "Frostbolt", "Fireball" },
+		},
+		aoe = {
+			{ "Ice Barrier", "Arcane Explosion", "Frostbolt", "Fireball" },
+			{ "Arcane Explosion", "Frostbolt", "Fireball" },
+			{ "Arcane Explosion", "Frostbolt", "Fireball" },
+			{ "Cone of Cold", "Arcane Explosion", "Frostbolt", "Fireball" },
+			{ "Arcane Explosion", "Frostbolt", "Fireball" },
+			{ "Arcane Explosion", "Frostbolt", "Fireball" },
+		},
+		-- Farming (the user's gold farming, from level 20): put your mouse on the pack and press 1. Blizzard lands at the
+		-- cursor; Ice Barrier on cooldown (no pushback while they hit you, +Frost damage). Frost Nova, Cone of Cold, Blink and
+		-- Arcane Explosion stay on your keys: where the mobs are decides those, and a macro can't see that.
+		farm = {
+			{ "Ice Barrier", "Blizzard" },
+			{ "Blizzard" },
+			{ "Blizzard" },
+		},
+		farmNeeds = "Blizzard",
+		farmNeedsWhy = "learned at level 20",
+		builds = { MAGE_FROST_BUILD, MAGE_ARCANE_BUILD },
+	},
+	-- WoW Forever Mage, Arcane (the group build at 60, MAGE_ARCANE_BUILD). Picks itself once Arcane Wrath is known (that
+	-- talent set). MEASURED (the top players' logged raid fights, 431 Arcane mages, per minute): Arcane Missiles 11.3
+	-- (Missile Barrage procs make them fast and free), Arcane Blast 4.6 (stacks spell damage from Intellect for 18 s, mana
+	-- cost doubles per stack), Fire Blast 2.5, Arcane Wrath 2.1 (6 s cooldown, 3.5 s cast), Pyroblast 0.8 (on Heating
+	-- Up procs: your key); dungeon packs: Arcane Explosion 3.0. So an order of Arcane Blast then two Arcane Missiles,
+	-- with Arcane Wrath and Fire Blast each on their own press.
+	["FOREVER_MAGE:Arcane"] = {
+		label = "Mage: Arcane (WoW Forever)",
+		rev = 1,
+		mods = {},
+		channelGuard = true,
+		autoKnown = { "Arcane Wrath" },
+		st = {
+			{ "/castsequence [nochanneling] reset=target/combat Arcane Blast, Arcane Missiles, Arcane Missiles" },
+			{ "Arcane Wrath", "Arcane Missiles" },
+			{ "/castsequence [nochanneling] reset=target/combat Arcane Blast, Arcane Missiles, Arcane Missiles" },
+			{ "Fire Blast", "Arcane Missiles" },
+		},
+		aoe = {
+			{ "Arcane Explosion" },
+			{ "Arcane Explosion" },
+			{ "Arcane Wrath", "Arcane Explosion" },
+			{ "Arcane Explosion" },
+			{ "Arcane Explosion" },
+			{ "Fire Blast", "Arcane Explosion" },
+		},
+		builds = { MAGE_ARCANE_BUILD, MAGE_FROST_BUILD },
+	},
+	-- WoW Forever Shaman, Enhancement (2026-12-17; builds and sources at SHAMAN_ENH_BUILD). One rotation from level 1:
+	-- spells not learned yet are trimmed, and the line after a known on-GCD spell only runs while that spell isn't
+	-- learned (a failed on-GCD cast ends the press), so Earth Shock stands in for Stormstrike (talent, level ~25) and
+	-- Lightning Bolt for Earth Shock (level 4).
+	-- MEASURED in our logs (per active minute). Level-60 dungeons (validation data, 6,653 player-fights): Stormstrike
+	-- first (pressed before Flame Shock 91%, before Earth Shock 69% when both were ready), Earth Shock the main Shock,
+	-- Flame Shock ~1 per target, Fire Nova on packs. Our levelers: under 40, single mobs Earth Shock 5.2, Flame Shock 2.8,
+	-- Stormstrike 7.6 (median of those who have it), Searing Totem 1.0; packs Earth Shock 3.5, Fire Nova 2.7, Flame Shock
+	-- 2.6, Searing Totem 1.8; 40-59 Stormstrike 5.4-6.6, Earth Shock 4-5.
+	-- DB2 facts that shape it: the Shocks share ONE 6 s cooldown (SpellCategories 19), so one Shock per press and Flame
+	-- Shock once per target ("Flame Shock, null", reset on a new target); Stormstrike 8 s; Fire Nova (level 12, 10 s)
+	-- needs an active Fire totem, so Searing Totem (level 10) goes down on the first press of every fight and every new
+	-- target ("reset=target/combat": Astra 12-17, a totem dropped once a fight expired (30 s at rank 1) and Fire Nova then
+	-- failed, ending its presses; the logged levelers recast it ~1.0 a minute on single mobs, 1.8 on packs;
+	-- totems have a 1 s GCD); Rage of the Farseer is off the GCD (leads).
+	-- Not on key 1: Lightning Bolt on Maelstrom Weapon procs (a macro can't see the proc: your key), Magma Totem, heals,
+	-- Frost Shock, Purge, the other totems (Windfury, Strength of Earth, Totemic Call), Lightning / Water Shield (10-minute
+	-- buffs), weapon imbues, Ghost Wolf.
+	["FOREVER_SHAMAN"] = {
+		label = "Shaman: Enhancement (WoW Forever)",
+		rev = 1,
+		mods = {},
+		st = {
+			{ "Rage of the Farseer", "/castsequence reset=target/combat Searing Totem, null", "Stormstrike", "Earth Shock", "Lightning Bolt" },
+			{ "/castsequence reset=target Flame Shock, null", "Earth Shock", "Lightning Bolt" },
+			{ "Stormstrike", "Earth Shock", "Lightning Bolt" },
+			{ "Earth Shock", "Lightning Bolt" },
+		},
+		aoe = {
+			{ "Rage of the Farseer", "/castsequence reset=target/combat Searing Totem, null", "Fire Nova", "Earth Shock", "Lightning Bolt" },
+			{ "Stormstrike", "Earth Shock", "Lightning Bolt" },
+			{ "/castsequence reset=target Flame Shock, null", "Earth Shock", "Lightning Bolt" },
+			{ "Fire Nova", "Earth Shock", "Lightning Bolt" },
+			{ "Stormstrike", "Earth Shock", "Lightning Bolt" },
+			{ "Earth Shock", "Lightning Bolt" },
+		},
+		builds = { SHAMAN_ENH_BUILD, SHAMAN_RESTO_BUILD },
+	},
+	-- WoW Forever Druid, Feral (2026-12-17; builds and sources at DRUID_FERAL_BUILD). One key 1 for every form and level:
+	--  * caster form (no form; levels 1-9, or after you drop out to heal): Moonfire once per target, then Wrath. Both are
+	--    [nostance], so in a form they're skipped without a failed cast;
+	--  * Cat Form (level 20): Faerie Fire once per target (Forever lets you cast it in Cat Form: 90-96% of the logged
+	--    levelers' Faerie Fires were in Cat), then one order: Rake, three Claws, Rip, three Claws, Ferocious Bite. A macro
+	--    can't see combo points, and a /castsequence moves on only when its spell casts, so a press short on Energy just
+	--    tries the same spell again; a new target or fight starts it over. Rake and Ferocious Bite come at 24 (trimmed
+	--    before); Shifting Power (talent: mana into 40 Energy, 8 s, 1 s GCD) has its own press. In Prowl, Pounce (36)
+	--    opens; before that the order's Rake opens;
+	--  * Bear Form (level 10; formLoop, rule [form:1]: Bear is the first form you learn): Maul (off the GCD, the next swing)
+	--    leads, Swipe (16) is the main strike, Demoralizing Roar once a fight; Primal Bite / Lacerate (Guardian talents)
+	--    join when you have them.
+	-- MEASURED (our logs, per active minute). Cat, levels 40-49, single mobs (80 druids): Claw 10.0, Rake 4.7, Faerie Fire
+	-- 2.9, Ferocious Bite 2.0, Rip 1.7, Shifting Power 0.9; packs: the same plus more Rip and Shifting Power (1.9). Under 40:
+	-- Claw 9.2, Rake 4.0, Ferocious Bite 2.0, Faerie Fire 2.0, Rip 1.2. Bear tanks, 50-59 dungeons: Swipe 10.9, Maul 6.3,
+	-- Primal Bite 4.1, Lacerate 1.8, Demoralizing Roar 1.3. Validation data, level-60 Ferals: Claw > Rake > Shred > Faerie
+	-- Fire ~ Shifting Power > Rip ~ Ferocious Bite.
+	-- Not on key 1: Shred and Ravage (need you behind: a failed cast ends the press; your keys), Tiger's Fury, Dash, Prowl
+	-- and the forms, Barkskin, Frenzied Regeneration, Bash, Growl, Feral Charge, heals, Mark of the Wild / Thorns.
+	["FOREVER_DRUID"] = {
+		label = "Druid: Feral (WoW Forever)",
+		rev = 1,
+		mods = {},
+		-- /startattack only out of Prowl: a swing would break it before the opener
+		macroHead = "/startattack [nostealth]\n",
+		cond = { ["Wrath"] = "[nostance]", ["Pounce"] = "[stealth]", ["Shifting Power"] = "[stance]" },
+		-- Faerie Fire is [stance,nostealth]: in a form, never as the Prowl opener. Moonfire sits on press 2 (press 1 would
+		-- pass the 255-character macro limit with it).
+		-- Codex Sol 12-17: (1) entering Prowl puts key 1 back on press 1 (stealthReset; [stealth] is true in Prowl), so
+		-- Pounce always gets to open; (2) press 4 is a plain Claw outside the order: if a dodged / parried Claw moved the
+		-- order on without a combo point, Rip / Ferocious Bite would fail at 0 points every time on that target (neither
+		-- reset fires mid-fight); the plain Claw gives the point and the order goes on (the rogue's Sinister Strike press).
+		stealthReset = true,
+		st = {
+			{ "Pounce", "Wrath", "/castsequence [stance,nostealth] reset=target Faerie Fire, null", DRUID_CAT_ORDER },
+			{ "/castsequence [nostance] reset=target Moonfire, null", "Wrath", DRUID_CAT_ORDER },
+			{ "Shifting Power", "Wrath", DRUID_CAT_ORDER },
+			{ "Wrath", "Claw" },
+		},
+		aoe = {
+			{ "Pounce", "Wrath", "/castsequence [stance,nostealth] reset=target Faerie Fire, null", DRUID_CAT_ORDER },
+			{ "/castsequence [nostance] reset=target Moonfire, null", "Wrath", DRUID_CAT_ORDER },
+			{ "Shifting Power", "Wrath", DRUID_CAT_ORDER },
+			{ "Wrath", "Claw" },
+		},
+		formLoop = {
+			rule = "[form:1] form",
+			seq = {
+				{ "Maul", "/castsequence reset=combat Demoralizing Roar, null", "Primal Bite", "Swipe" },
+				{ "Swipe" },
+				{ "Maul", "Lacerate", "Swipe" },
+				{ "Swipe" },
+			},
+		},
+		builds = { DRUID_FERAL_BUILD, DRUID_RESTO_BUILD },
 	},
 	-- Unholy DK. Built to match how the top Unholy DKs actually play it -- their cast
 	-- profile is the spec
@@ -2291,12 +2681,21 @@ local function stepToMacro(step)
 end
 
 -- Live sequence accessor (reads straight from SV; the editor mutates these).
-local function seqFor(mode) -- mode == "AOE" or "ST"
+-- The solo version of the Dungeon rotation (d.solo: the Forever Combat rogue's Cheap Shot + Kidney Shot), when you're not
+-- in a group; nil otherwise. Rebuilt on GROUP_ROSTER_UPDATE.
+function VS.SoloRotation(d)
+	if not (d and d.solo) or IsInGroup() then return nil end
+	return d.solo
+end
+-- keys: what VoidBars' suggested keys should see (the group rotation: Kidney Shot stays on your own key, solo too)
+local function seqFor(mode, keys) -- mode == "AOE" or "ST"
 	local my = mine()
 	if my then return mode == "AOE" and my.aoe or my.st end
 	-- a talent set that brings its own dungeon rotation (the rogue's Mutilate set)
 	local alt = VS.DungeonRotation(DEFAULTS[currentSpec])
 	if alt then return mode == "AOE" and alt.aoe or alt.st end
+	local solo = not keys and VS.SoloRotation(DEFAULTS[currentSpec])
+	if solo then return mode == "AOE" and solo.aoe or solo.st end
 	if mode == "AOE" then return VoidSequencerDB.seqAOE else return VoidSequencerDB.seqST end
 end
 
@@ -2510,12 +2909,20 @@ local function LoadSequences(onlyIfChanged)
 		ready = spellbookReady(),
 		oneDungeon = (dalt and dalt.st == dalt.aoe) and true or false,
 		pvpAoe = (pvpAoeSeq and #pvpAoeSeq > 0) and true or false,
+		-- Raid (the user, 12-14: "my primary talents is for sub for raid, we dont have a button for it"): key 1 runs the
+		-- Dungeon rotation of the talents you're on (Subtlety's is the raid one), with its ST / AoE; the point is
+		-- VoidBars' own Raid setup (its keys, gear and talent set). Offered with PvP / Farming, only when VoidBars has it.
+		-- Also kept once picked or once VoidBars has a Raid setup (Astra 12-17: a Frost mage's first Raid pick put the
+		-- Arcane talents on, whose rotation has no PvP / Farming, and Raid dropped back to Dungeon)
+		raid = ((pvpSeq and #pvpSeq > 0) or (not my and d and d.farm) or VS.RaidKept()) and VS.RaidSetup() or false,
 	}
+	-- the Forever rogue (rev 13): entering Stealth puts key 1 back on press 1, its opener (read by the click snippet)
+	btn:SetAttribute("stealthreset", (not my and d and d.stealthReset) and true or false)
 	btn:SetAttribute("noaoe", VS.acts.oneDungeon)
 	btn:SetAttribute("pvpaoe", VS.acts.pvpAoe)
 	if VS.RefreshSwitch and not (old and old.pvp == VS.acts.pvp and old.farm == VS.acts.farm
 		and old.farmDefined == VS.acts.farmDefined and old.ready == VS.acts.ready
-		and old.oneDungeon == VS.acts.oneDungeon and old.pvpAoe == VS.acts.pvpAoe) then
+		and old.oneDungeon == VS.acts.oneDungeon and old.pvpAoe == VS.acts.pvpAoe and old.raid == VS.acts.raid) then
 		VS.RefreshSwitch()
 	end
 	btn:SetAttribute("step", 1)
@@ -2572,6 +2979,16 @@ whenSecure(function() btn:WrapScript(btn, "OnClick", [[
 	if not macros or not n or n < 1 then return end
 	local step = self:GetAttribute("step") or 1
 	if step > n then step = 1 end
+	-- The Forever rogue (rev 13): the first press after entering Stealth is press 1 (Ambush from behind; press 2 is
+	-- Cheap Shot for when you're in front), not wherever the last fight left the counter. Stealth is read right here
+	-- (a state driver lags up to a frame); "wasstealth" says this Stealth already had its first press, so only that one
+	-- resets. VoidSeqStealthWatch (below) clears it when Stealth ends, also with no press after (an Ambush that
+	-- killed the mob), so the next Stealth starts on press 1 again (Codex review 12-16).
+	if self:GetAttribute("stealthreset") then
+		local inStealth = SecureCmdOptionParse("[stealth] 1; 0") == "1"
+		if inStealth and not self:GetAttribute("wasstealth") then step = 1 end
+		self:SetAttribute("wasstealth", inStealth)
+	end
 	self:SetAttribute("type", "macro")
 	self:SetAttribute("macrotext", macros[step])
 	self:SetAttribute("stepped", true)
@@ -2586,6 +3003,18 @@ whenSecure(function() btn:WrapScript(btn, "OnClick", [[
 -- State drivers are the canonical secure mechanism -- no taint, no insecure
 -- clock feeding the button (that was the blocked path). Registered out of combat.
 whenSecure(function() RegisterStateDriver(btn, "vschan", "[channeling] 1; 0") end)
+-- The rogue's stealthreset (the click snippet above): when Stealth ends, clear key 1's "this Stealth had its first press"
+-- mark, whether or not a press came after (an Ambush that killed). A secure state handler, so it works in combat.
+local stealthWatch = CreateFrame("Frame", "VoidSeqStealthWatch", UIParent, "SecureHandlerStateTemplate")
+whenSecure(function()
+	stealthWatch:SetFrameRef("seq", btn)
+	-- words, not 1 / 0: the driver turns numbers into numbers (tonumber), so "0" would never match (Codex 12-16).
+	-- UPDATE_STEALTH makes the driver look on the next frame, so the clear comes a frame after Stealth ends.
+	stealthWatch:SetAttribute("_onstate-vsstealth", [[
+		if newstate == "off" then self:GetFrameRef("seq"):SetAttribute("wasstealth", false) end
+	]])
+	RegisterStateDriver(stealthWatch, "vsstealth", "[stealth] on; off")
+end)
 
 -- ---------------------------------------------------------------------------
 -- ST/AoE mode toggle. A clickable SECURE handler button that flips the "aoe"
@@ -2605,7 +3034,7 @@ SecureHandlerWrapScript(toggle, "OnClick", toggle, [[
 	local act = seq:GetAttribute("act")
 	if act == "pvp" then
 		if not seq:GetAttribute("pvpaoe") then return end
-	elseif act and act ~= "" then
+	elseif act and act ~= "" and act ~= "raid" then
 		return
 	elseif seq:GetAttribute("noaoe") then
 		return   -- a Dungeon rotation with no AoE version (Mutilate)
@@ -2626,6 +3055,10 @@ local function modeLabel(aoe, act)
 	end
 	if act == "pvp" then return "|cffff4040PvP|r" end
 	if act == "farm" then return "|cffffd700Farming|r" end
+	if act == "raid" then
+		if VS.acts and VS.acts.oneDungeon then return "|cffff8000Raid|r" end
+		return aoe and "|cffff8000Raid|r: |cffffaa00AoE|r" or "|cffff8000Raid|r: |cff55ff55ST|r"
+	end
 	if hasActivities() and VS.acts.oneDungeon then return "|cff55ff55Dungeon|r" end
 	if hasActivities() then return aoe and "Dungeon: |cffffaa00AoE|r" or "Dungeon: |cff55ff55ST|r" end
 	return aoe and "|cffffaa00AoE mode|r" or "|cff55ff55Single Target|r"
@@ -2910,7 +3343,7 @@ local pendingPlace   -- the switch's position, waiting for combat to end
 -- VoidBars follows the activity: its Dungeon, PvP and Farming setups (keys 2-7, Shift 1-7, gear).
 -- Replaces 1.4.x's third switch position (ST -> AoE -> PvP); a saved PvP mode carries over (VoidSequencerDB.pvp).
 -- ---------------------------------------------------------------------------
-local ACT_LABEL = { [""] = "Dungeon", pvp = "PvP", farm = "Farming" }
+local ACT_LABEL = { [""] = "Dungeon", pvp = "PvP", farm = "Farming", raid = "Raid" }
 -- the activity in effect: the saved one while this rotation offers it. Before the spellbook has loaded (the first
 -- seconds after login) the saved one stands: it can't be checked yet, and dropping to Dungeon for a moment would make
 -- VoidBars swap your keys and gear away and back.
@@ -2918,6 +3351,24 @@ local ACT_LABEL = { [""] = "Dungeon", pvp = "PvP", farm = "Farming" }
 -- activity's setup brings its own talents (12-07: Farming needs the Secondary talents, so from Dungeon on Primary it
 -- was greyed out and the switch could never get there). Meanwhile key 1 runs the Dungeon rotation (the secure button
 -- falls back when the activity's list is empty) until the talents are on.
+-- VoidBars 1.4.9+ keeps a Raid setup (keys, gear, talent set) of its own: without it Raid would be Dungeon by another name
+function VS.RaidSetup()
+	local vb = _G.VoidBars
+	return (type(vb) == "table" and vb.RAID_SETUP == true) and true or false
+end
+-- Raid picked, or VoidBars keeps a Raid talent set: Raid stays on offer whatever the talents' rotation offers
+function VS.RaidKept()
+	if VoidSequencerDB and VoidSequencerDB.act == "raid" then return true end
+	local vb = _G.VoidBars
+	local ok, g = pcall(function() return vb and vb.ActivityTalents and vb.ActivityTalents("raid") end)
+	return ok and g ~= nil
+end
+-- the activity's own talents are the ones on now (VoidBars 1.4.9+); false without it
+local function talentsOn(a)
+	local vb = _G.VoidBars
+	local ok, on = pcall(function() return vb and vb.ActivityTalentsOn and vb.ActivityTalentsOn(a) end)
+	return ok and on == true
+end
 local function talentsComing(a)
 	local vb = _G.VoidBars
 	local ok, g = pcall(function() return vb and vb.ActivityTalents and vb.ActivityTalents(a) end)
@@ -2925,7 +3376,7 @@ local function talentsComing(a)
 end
 local function curAct()
 	local a = VoidSequencerDB and VoidSequencerDB.act
-	if a ~= "pvp" and a ~= "farm" then return "" end
+	if a ~= "pvp" and a ~= "farm" and a ~= "raid" then return "" end
 	if not spellbookReady() then return a end
 	if VS.acts and VS.acts[a] then return a end
 	if talentsComing(a) then return a end
@@ -2933,14 +3384,14 @@ local function curAct()
 end
 -- PvP as the switch has it (kept for VoidBars 1.4.x, which asks this)
 function VS.PvpModeOn() return curAct() == "pvp" end
--- "dungeon" | "pvp" | "farm"
+-- "dungeon" | "pvp" | "farm" | "raid"
 function VS.Activity() local a = curAct(); return a == "" and "dungeon" or a end
 -- whether a left-click flips Single Target / AoE right now: Dungeon (unless its rotation has no AoE version), PvP when
 -- its rotation has one (d.pvpAoe, 12-14); never Farming. The secure switch checks the same on the key's attributes.
 function VS.CanFlipAoe()
 	local a, acts = curAct(), VS.acts or {}
 	if a == "pvp" then return acts.pvpAoe and true or false end
-	if a ~= "" then return false end
+	if a ~= "" and a ~= "raid" then return false end
 	return not acts.oneDungeon
 end
 -- tell the watchers (VoidBars' setup swap): fn(pvp, activity); each in its own pcall so one can't break the switch
@@ -2972,17 +3423,26 @@ function VS.SetActivity(a)
 	end
 	PushMode()
 end
--- Dungeon, PvP, Farming as the menu offers them: { key, label, ok, why }
+-- Dungeon, Raid, PvP, Farming as the menu offers them: { key, label, ok, why }
 function VS.ActivityList()
 	local a = VS.acts or {}
 	local out = { { key = "dungeon", label = "Dungeon", ok = true } }
+	if a.raid then
+		local coming = talentsComing("raid")
+		out[#out + 1] = { key = "raid", label = "Raid", ok = true,
+			why = coming and not talentsOn("raid") and ("activates your " .. coming .. " talents") or nil }
+	end
 	if a.pvp then out[#out + 1] = { key = "pvp", label = "PvP", ok = true } end
 	if a.farmDefined then
 		local d = DEFAULTS[currentSpec]
 		local coming = not a.farm and talentsComing("farm")
+		-- its talents already on but no farming rotation in them (12-14: Farming kept the Combat talents, no Hemorrhage):
+		-- say what's missing, not "activates" a switch that won't happen
+		local on = coming and talentsOn("farm")
 		out[#out + 1] = { key = "farm", label = "Farming", ok = a.farm or (coming and true or false),
-			why = (coming and ("activates your " .. coming .. " talents"))
-				or ((not a.farm and d and d.farmNeeds) and ("needs " .. d.farmNeeds .. " (your farming talent set)")) or nil }
+			why = (coming and not on and ("activates your " .. coming .. " talents"))
+				or ((on and d and d.farmNeeds) and ("needs " .. d.farmNeeds .. ": in Farming, switch to the talents that have it; Farming keeps them"))
+				or ((not a.farm and d and d.farmNeeds) and ("needs " .. d.farmNeeds .. " (" .. (d.farmNeedsWhy or "your farming talent set") .. ")")) or nil }
 	end
 	return out
 end
@@ -3094,21 +3554,28 @@ toggle:SetScript("OnDragStop", function(self)
 	FinishDrag(self)
 end)
 VS.FinishToggleDrag = FinishDrag
+-- "Dungeon, Raid, PvP or Farming": the activities the menu offers now
+local function activityWords()
+	local names = {}
+	for _, e in ipairs(VS.ActivityList()) do names[#names + 1] = e.label end
+	if #names < 2 then return names[1] or "Dungeon" end
+	return table.concat(names, ", ", 1, #names - 1) .. " or " .. names[#names]
+end
 toggle:SetScript("OnEnter", function(self)
 	GameTooltip:SetOwner(self, "ANCHOR_TOP")
 	GameTooltip:SetText("|cffcc66ffVoidSequencer|r", 1, 1, 1)
 	local acts = hasActivities()
 	if acts and not VS.CanFlipAoe() then
 		GameTooltip:AddLine("Key 1 runs your " .. ACT_LABEL[curAct()] .. " rotation.", 0.85, 0.85, 0.85, true)
-		if curAct() == "" then
+		if curAct() == "" or curAct() == "raid" then
 			GameTooltip:AddLine("Your talent set's dungeon rotation has no AoE version: key 1 is the same on packs.", 0.7, 0.7, 0.7, true)
 		end
-		GameTooltip:AddLine("Click: pick Dungeon, PvP or Farming", 0.85, 0.85, 0.85)
+		GameTooltip:AddLine("Click: pick " .. activityWords(), 0.85, 0.85, 0.85)
 	else
 		GameTooltip:AddLine("Left-click: switch Single Target / AoE", 0.85, 0.85, 0.85)
 		local mk = VoidSequencerDB and VoidSequencerDB.modeKey
 		if mk then GameTooltip:AddLine("Or press " .. ((GetBindingText and GetBindingText(mk)) or mk), 0.85, 0.85, 0.85) end
-		if acts then GameTooltip:AddLine("Right-click: pick Dungeon, PvP or Farming", 0.85, 0.85, 0.85) end
+		if acts then GameTooltip:AddLine("Right-click: pick " .. activityWords(), 0.85, 0.85, 0.85) end
 	end
 	if acts and _G.VoidBars then
 		GameTooltip:AddLine("VoidBars puts that activity's keys 2-7, Shift 1-7 and gear on with it.", 0.7, 0.7, 0.7, true)
@@ -4298,7 +4765,7 @@ local function rotationNames()
 		end
 	end
 	for _, mode in ipairs((pvpOn or farmOn) and {} or { "ST", "AOE" }) do
-		for _, step in ipairs(seqFor(mode) or {}) do
+		for _, step in ipairs(seqFor(mode, true) or {}) do
 			for _, sp in ipairs(step) do
 				if type(sp) == "string" and sp ~= "" then
 					local s = sp:gsub("^%[n?o?dagger%]", "")
@@ -4916,8 +5383,18 @@ ev:RegisterEvent("TRAIT_CONFIG_UPDATED")
 ev:RegisterEvent("PLAYER_LEVEL_UP")
 ev:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
 ev:RegisterEvent("SPELLS_CHANGED")
-local lastDaggerMH, spellsPending
+ev:RegisterEvent("GROUP_ROSTER_UPDATE")
+local lastDaggerMH, spellsPending, lastInGroup
 ev:SetScript("OnEvent", function(_, event, unit)
+	if event == "GROUP_ROSTER_UPDATE" then
+		-- joined or left a group: the solo rotation (d.solo) comes or goes; in a fight it waits for the end (seqDirty)
+		local g = IsInGroup() and true or false
+		if g ~= lastInGroup then
+			lastInGroup = g
+			if VoidSequencerDB and VoidSequencerDB.seqST then LoadSequences(true) end
+		end
+		return
+	end
 	if event == "SPELLS_CHANGED" then
 		-- new / lost spells (level-up, talents): castsequences re-trimmed (trimSequence);
 		-- debounced, and a no-op when the macros come out the same
