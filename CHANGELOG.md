@@ -1,5 +1,19 @@
 # VoidSequencer Changelog
 
+## [2.0.0] — 2026-12-21
+
+- **VoidSequencer is now part of VoidBars.** The rotation key lives in VoidBars 2.0 (its **Rotation key** tab; `/vseq` still opens it), with one window, one save and one update for all five Void combat addons. This version only hands each character's VoidSequencer settings to VoidBars the first time it logs in; once every character that used VoidSequencer has logged in once, you can remove it. With the CurseForge app, VoidBars installs itself with this update.
+
+### Built after the last release, shipped inside VoidBars 2.0
+
+- **WoW Forever Combat rogue, solo: no stuns on bosses that are immune to them.** Target Grol the Destroyer, Lady Sevine, Archmage Allistarj or Razelikh before the pull and key 1 skips Kidney Shot, which only used up your combo points there.
+- **WoW Forever Combat rogue: the solo opener (Cheap Shot, then Kidney Shot) also runs when you're in a group with nobody else in it.** A layer hop can leave you "in a group" of one, and key 1 took that for a real group.
+- **WoW Forever Subtlety rogue: an Eviscerate side on the switch.** In Raid (and in Dungeon on Subtlety talents), left-click the switch, or press your mode key, and key 1 uses Eviscerate instead of Death Mark, Rupture and Garrote. It's for targets that are immune to those, like Elder Tangleclaw's totems. It works mid-fight, and goes back to Single Target by itself after the fight.
+- **WoW Forever Subtlety rogue (Raid, and Dungeon on Subtlety talents): Rupture stays up, and more Garrotes.** Key 1 now puts Rupture up early and renews it about when it runs out, saves its bigger finishers for Death Mark, and no longer casts Slice and Dice. It also waits for Ghostly Strike, which lets you Garrote without Stealth: before, Hemorrhage spent the energy first and it hardly ever went off.
+- **The Dungeon / PvP / Farming / Raid switch is a big square icon now,** easier to click wherever you move it. The icon shows what key 1 runs: a crosshair for Single Target, Blizzard for AoE, your faction's honor badge for PvP, the raid emblem for Raid, a pile of gold for Farming. The activity (Dungeon, Raid, PvP or Farming) sits small just above it, and ST or AoE small just below it. It works the same as before: left-click switches ST / AoE, right-click picks the activity, right-click + drag moves it. Size: Small, Medium, Large (the default) or Huge, under "Look..." in /vseq.
+- **The key press light is a border on the switch now,** not a separate square: it lights in your colour while you press key 1 and for a second after.
+- **VoidBars:** moving the switch no longer drags the PvP bar along. The bar stays where it was.
+
 ## 1.4.10 — 2026-12-17
 
 - **Raid activity.** Beside Dungeon, PvP and Farming, when VoidBars has its Raid setup (VoidBars 1.4.9). Key 1 runs the Dungeon rotation of the talents you're on, with its ST / AoE switch; picking Raid puts on VoidBars' Raid keys, gear and talents.

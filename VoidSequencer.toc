@@ -1,17 +1,9 @@
 ## Interface: 120105, 16001
-## Title: VoidSequencer
-## Notes: One-button rotation engine + one-click recommended talent builds for every spec. ST/AoE switch, modifier casts, guided editor.
+## Title: |cff00c7ffVoidSequencer|r |cff8c8c9e(moved into VoidBars)|r
+## Notes: The rotation key is part of VoidBars now. This small file only keeps each character's old rotation settings until VoidBars has taken them over (each character on its first login).
 ## Author: Vede
-## Version: 1.4.10
-## SavedVariablesPerCharacter: VoidSequencerDB, VoidSequencerCharDB, VoidHubCharDB
+## Version: 2.0.0
+## SavedVariablesPerCharacter: VoidSequencerDB, VoidSequencerCharDB
+## IconTexture: Interface\Icons\Ability_Rogue_SliceDice
 
-VoidMove.lua
-MyRotations.lua
-VoidSequencer.lua
-Builds.lua
-Rotations.lua
-Options.lua
-RotationTest.lua
-Minimap.lua
-VoidHubBundle.lua
-Libs\VoidHub\VoidHub.xml
+Stub.lua
