@@ -1,4 +1,4 @@
-# VoidSequencer - One Button Rotation Helper
+# VoidSequencer - One Button Rotation Helper (merged into VoidBars)
 
 ## VoidSequencer is now part of VoidBars
 
